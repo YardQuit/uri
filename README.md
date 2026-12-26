@@ -14,6 +14,9 @@ The *Build ISO* workflow under Actions makes an installer. Download the file it
 attaches, unpack it and boot it, in a virtual machine or from a USB stick. The
 installer can erase the disk it installs on.
 
+`./scripts/run-vm.sh uri.iso` installs it in a virtual machine with QEMU, and
+`./scripts/run-vm.sh` starts that machine again.
+
 A computer that already runs a bootc system can switch instead, and go back
 with `sudo bootc rollback`:
 
