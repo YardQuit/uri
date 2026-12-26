@@ -1,0 +1,61 @@
+# uri
+
+A bootable Fedora image for testing [MGEM](https://github.com/YardQuit/mgem), a
+desktop for Hyprland with the character of GEM. It is Fedora Silverblue 45 with
+MGEM beside GNOME, made from
+[bootc-image-template](https://github.com/YardQuit/bootc-image-template).
+
+MGEM is at an early stage: it has its window frame and scroll bars and no menu
+bar yet. Use uri on a virtual machine or a spare computer.
+
+## Install
+
+The *Build ISO* workflow under Actions makes an installer. Download the file it
+attaches, unpack it and boot it, in a virtual machine or from a USB stick. The
+installer can erase the disk it installs on.
+
+A computer that already runs a bootc system can switch instead, and go back
+with `sudo bootc rollback`:
+
+```bash
+sudo bootc switch ghcr.io/yardquit/uri:latest
+```
+
+At the login screen, choose the account, then *MGEM* under the gear at the lower
+right.
+
+## Use
+
+A window with MGEM's frame opens at login. Until there is a menu bar, the
+keyboard does the rest:
+
+| Keys                          | What they do                       |
+| ----------------------------- | ---------------------------------- |
+| Super+Return                  | Open a terminal                    |
+| Super+D                       | Open the MGEM window again         |
+| Super+Q                       | Close the window                   |
+| Super+1, 2, 3                 | Go to Desktop, Strip or Grid       |
+| Super+Shift+1, 2, 3           | Take the window there              |
+| Super+arrows                  | Go to the window on that side      |
+| Super+left or right button    | Move or resize a window            |
+| Super+Shift+E                 | Log out                            |
+
+Settings of your own, such as a keyboard layout, go in
+`~/.config/mgem/hyprland.lua`:
+
+```lua
+hl.config({ input = { kb_layout = "no" } })
+```
+
+## Build
+
+`./scripts/build.sh` builds the image locally, and `./scripts/build-disk.sh`
+makes an ISO or a disk from it. The commit of MGEM in the image is `MGEM_REF` at
+the top of the `Containerfile`.
+
+GitHub builds the image every night and after each push, signs it and publishes
+it. The machines check the signature against `build_files/cosign.pub`.
+
+## License
+
+See [LICENSE](LICENSE).
