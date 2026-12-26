@@ -1,4 +1,4 @@
-## Containerfile - the recipe for uri: Fedora Silverblue with MGEM installed.
+## Containerfile - the recipe for uri: Fedora Kinoite with MGEM installed.
 ##
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
@@ -7,7 +7,7 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=d6ef954a39b4496c031a9b48a44e7f87bc48c0f9
+ARG MGEM_REF=52af1f29e002ca4c9ee8f6c3f41c25d59ba3a9b9
 
 ## Hyprland and Quickshell, built and published by Niwaniwa. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
@@ -31,9 +31,9 @@ COPY --from=packages /rpms /packages
 RUN cd /packages && cp aquamarine-* cpptrace-* hyprcursor-* hyprgraphics-* hyprland-* \
         hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
 
-## Stage 3: the image. Silverblue brings GNOME and its login screen, so there is a
-## desktop to fall back on, and MGEM is tested beside another one.
-FROM quay.io/fedora-ostree-desktops/silverblue:45
+## Stage 3: the image. Kinoite brings KDE Plasma and its login screen, so there is
+## a desktop to fall back on, and MGEM is tested beside another one built on Qt.
+FROM quay.io/fedora-ostree-desktops/kinoite:45
 
 ## The repository this image gets published to, passed in by the workflow.
 ## build.sh section 9c checks the scope of the signature policy it writes

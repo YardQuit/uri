@@ -1,8 +1,8 @@
 # uri
 
 A bootable Fedora image for testing [MGEM](https://github.com/YardQuit/mgem), a
-desktop for Hyprland with the character of GEM. It is Fedora Silverblue 45 with
-MGEM beside GNOME, made from
+desktop for Hyprland with the character of GEM. It is Fedora Kinoite 45 with
+MGEM beside KDE Plasma, made from
 [bootc-image-template](https://github.com/YardQuit/bootc-image-template).
 
 MGEM is at an early stage: it has its window frame and scroll bars and no menu
@@ -24,8 +24,7 @@ with `sudo bootc rollback`:
 sudo bootc switch ghcr.io/yardquit/uri:latest
 ```
 
-At the login screen, choose the account, then *MGEM* under the gear at the lower
-right.
+At the login screen, choose *MGEM* in the list of sessions before logging in.
 
 ## Use
 

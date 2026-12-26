@@ -47,7 +47,7 @@ env:
   # build - would read the expression itself as the current name and fail on
   # every run.
   IMAGE_NAME: "uri"
-  IMAGE_DESC: "Fedora Silverblue with the MGEM desktop, for testing"
+  IMAGE_DESC: "Fedora Kinoite with the MGEM desktop, for testing"
   # Lowercased in the build step - ghcr.io rejects uppercase names.
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
 

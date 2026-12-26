@@ -178,7 +178,7 @@ fi
 ##
 ## The Containerfile puts the RPMs in /rpms: Hyprland and Quickshell from
 ## Niwaniwa's packages image, and mgem from its own repository. dnf pulls in
-## what they need from Fedora. The login screen then offers MGEM beside GNOME.
+## what they need from Fedora. The login screen then offers MGEM beside Plasma.
 
 pkg_install /rpms/*.rpm
 
