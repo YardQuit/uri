@@ -28,8 +28,9 @@ At the login screen, choose *MGEM* in the list of sessions before logging in.
 
 ## Use
 
-A window with MGEM's frame opens at login. Until there is a menu bar, the
-keyboard does the rest:
+A window with MGEM's frame opens at login. `mgem-demo icons` and `mgem-demo
+controls` in a terminal show the icons, buttons and menus. Until there is a menu
+bar, the keyboard does the rest:
 
 | Keys                          | What they do                       |
 | ----------------------------- | ---------------------------------- |
@@ -48,6 +49,17 @@ Settings of your own, such as a keyboard layout, go in
 ```lua
 hl.config({ input = { kb_layout = "no" } })
 ```
+
+## Update
+
+The machine looks for a new image about an hour after it starts and a few times a
+day, and uses it from the next restart. To have it at once:
+
+```bash
+sudo bootc upgrade && systemctl reboot
+```
+
+If the new one is no good, `sudo bootc rollback` and a restart bring back the last.
 
 ## Build
 
