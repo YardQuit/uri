@@ -2,12 +2,12 @@
 ##
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
-##   2. "mgem" builds MGEM's RPM from its repository, and "rpms" gathers it with
-##      Hyprland, Quickshell and Gliff.
+##   2. "frame" builds mgem-frame, MGEM's plugin for Hyprland. "mgem" builds MGEM's
+##      RPM and gathers it with mgem-frame, Hyprland, Quickshell and Gliff.
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=90db2106c443d1ed12a51b544b97437ec7635bb3
+ARG MGEM_REF=6318ea60888695771b565faa69f97b073e01920e
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
@@ -25,6 +25,21 @@ COPY build_files /
 ## Stage 2: the RPMs.
 FROM ${PACKAGES_IMAGE} AS packages
 
+## The plugin works only with the very Hyprland whose headers it is built with, so
+## both come from the same image. The headers of cpptrace and hyprtoolkit are not
+## needed.
+FROM registry.fedoraproject.org/fedora:45 AS frame
+ARG MGEM_REF
+COPY --from=packages /rpms /packages
+COPY --from=packages /devel /devel
+RUN rm /devel/{cpptrace,hyprtoolkit}-* \
+    && dnf -y install --setopt=install_weak_deps=False cmake gcc-c++ git-core glslang-devel \
+        libeis-devel lua-devel ninja-build pango-devel rpm-build /devel/*.rpm \
+        /packages/{aquamarine,hyprcursor,hyprgraphics,hyprland-[0-9],hyprlang,hyprutils,hyprwire}*.rpm
+RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
+    && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
+    && /mgem/packaging/build-frame-rpm.sh /rpms
+
 FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
@@ -36,6 +51,7 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
 COPY --from=packages /rpms /packages
 RUN cd /packages && cp aquamarine-* cpptrace-* gliff-* hyprcursor-* hyprgraphics-* hyprland-* \
         hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
+COPY --from=frame /rpms /rpms
 
 RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
