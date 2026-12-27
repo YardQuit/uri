@@ -50,6 +50,20 @@ Settings of your own, such as a keyboard layout, go in
 hl.config({ input = { kb_layout = "no" } })
 ```
 
+## Programs
+
+Chromium and VSCodium are in the image, to try MGEM's frame on other programs.
+More come from [Flathub](https://flathub.org), in Discover or in a terminal.
+Steam is one of them:
+
+```bash
+flatpak install flathub com.valvesoftware.Steam
+```
+
+That Steam is packaged by Flathub's volunteers and not by Valve, which makes a
+package for Debian and Ubuntu only. The rules that let it use game controllers
+are in the image.
+
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a

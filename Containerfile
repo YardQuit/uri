@@ -18,6 +18,11 @@ ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:38e76d5826da9879@sha256:1a1b08
 ARG TAILSCALE_APPLET=0.1.1
 ARG TAILSCALE_APPLET_SHA256=54c812d23fea6a5b51d1c2a73c872f0b2e1a26165345b88c658e93c2f859f148
 
+## VSCodium, to test MGEM with a program built on Electron: a release and the
+## checksum of its RPM.
+ARG VSCODIUM=1.143.17232
+ARG VSCODIUM_SHA256=2e7a6ca072782a22f19deae29d9c6ded3b63c723565264c7d2ea38c295d14323
+
 ## Stage 1: build context.
 FROM scratch AS ctx
 COPY build_files /
@@ -44,6 +49,8 @@ FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
 ARG TAILSCALE_APPLET_SHA256
+ARG VSCODIUM
+ARG VSCODIUM_SHA256
 RUN dnf -y install --setopt=install_weak_deps=False git-core rpm-build
 RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
@@ -57,6 +64,10 @@ RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
         "https://github.com/YardQuit/tailscale-applet/releases/download/v${TAILSCALE_APPLET}/${rpm}" \
     && echo "${TAILSCALE_APPLET_SHA256}  /rpms/${rpm}" | sha256sum --check
+RUN rpm="codium-${VSCODIUM}-el8.x86_64.rpm" \
+    && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
+        "https://github.com/VSCodium/vscodium/releases/download/${VSCODIUM}/${rpm}" \
+    && echo "${VSCODIUM_SHA256}  /rpms/${rpm}" | sha256sum --check
 
 ## Stage 3: the image. Kinoite brings KDE Plasma and its login screen, so there is
 ## a desktop to fall back on, and MGEM is tested beside another one built on Qt.

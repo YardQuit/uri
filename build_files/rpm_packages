@@ -14,6 +14,7 @@
 
 bat
 btop
+chromium
 distrobox
 dnf5-plugins
 fastfetch
@@ -22,4 +23,5 @@ fzf
 htop
 NetworkManager-tui
 ripgrep
+steam-devices
 wl-clipboard
