@@ -9,10 +9,10 @@
 ## The commit of MGEM to install. A newer one is taken by changing this line.
 ARG MGEM_REF=90db2106c443d1ed12a51b544b97437ec7635bb3
 
-## Hyprland, Quickshell and Gliff, built and published by Niwaniwa. Quickshell works only
+## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
-## the new tag is set here. Niwaniwa's scripts/packages-key.sh prints it.
-ARG PACKAGES_IMAGE=ghcr.io/yardquit/niwaniwa-packages:12864846217149ca
+## the new tag is set here. Its scripts/packages-key.sh prints it.
+ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:38e76d5826da9879@sha256:1a1b08e8e6f59d7cf24291b1af97e0cdff4df0ec5272aa84289ec3c411202a7f
 
 ## The Tailscale applet for MGEM's menu bar, a release and the checksum of its RPM.
 ARG TAILSCALE_APPLET=0.1.1
