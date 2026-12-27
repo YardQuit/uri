@@ -7,12 +7,16 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=e3b7ba41b3d2ccf57f7d739e1e0dd7b5d2cae11b
+ARG MGEM_REF=b2b097f2c67262a312156649b77e1d55a85810a2
 
 ## Hyprland and Quickshell, built and published by Niwaniwa. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
 ## the new tag is set here. Niwaniwa's scripts/packages-key.sh prints it.
 ARG PACKAGES_IMAGE=ghcr.io/yardquit/niwaniwa-packages:12864846217149ca
+
+## The Tailscale applet for MGEM's menu bar, a release and the checksum of its RPM.
+ARG TAILSCALE_APPLET=0.1.1
+ARG TAILSCALE_APPLET_SHA256=54c812d23fea6a5b51d1c2a73c872f0b2e1a26165345b88c658e93c2f859f148
 
 ## Stage 1: build context.
 FROM scratch AS ctx
@@ -23,6 +27,8 @@ FROM ${PACKAGES_IMAGE} AS packages
 
 FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
+ARG TAILSCALE_APPLET
+ARG TAILSCALE_APPLET_SHA256
 RUN dnf -y install --setopt=install_weak_deps=False git-core rpm-build
 RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
@@ -30,6 +36,11 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
 COPY --from=packages /rpms /packages
 RUN cd /packages && cp aquamarine-* cpptrace-* hyprcursor-* hyprgraphics-* hyprland-* \
         hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
+
+RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
+    && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
+        "https://github.com/YardQuit/tailscale-applet/releases/download/v${TAILSCALE_APPLET}/${rpm}" \
+    && echo "${TAILSCALE_APPLET_SHA256}  /rpms/${rpm}" | sha256sum --check
 
 ## Stage 3: the image. Kinoite brings KDE Plasma and its login screen, so there is
 ## a desktop to fall back on, and MGEM is tested beside another one built on Qt.
