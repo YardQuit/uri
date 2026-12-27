@@ -3,13 +3,13 @@
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
 ##   2. "mgem" builds MGEM's RPM from its repository, and "rpms" gathers it with
-##      Hyprland and Quickshell.
+##      Hyprland, Quickshell and Gliff.
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=3b7392438ed757e24facbb458da3b433ba8f08f2
+ARG MGEM_REF=5cfcbbffdda15d9eb6780ffecb95631595efff3e
 
-## Hyprland and Quickshell, built and published by Niwaniwa. Quickshell works only
+## Hyprland, Quickshell and Gliff, built and published by Niwaniwa. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
 ## the new tag is set here. Niwaniwa's scripts/packages-key.sh prints it.
 ARG PACKAGES_IMAGE=ghcr.io/yardquit/niwaniwa-packages:12864846217149ca
@@ -34,7 +34,7 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-rpm.sh /rpms
 COPY --from=packages /rpms /packages
-RUN cd /packages && cp aquamarine-* cpptrace-* hyprcursor-* hyprgraphics-* hyprland-* \
+RUN cd /packages && cp aquamarine-* cpptrace-* gliff-* hyprcursor-* hyprgraphics-* hyprland-* \
         hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
 
 RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \

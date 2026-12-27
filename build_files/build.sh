@@ -173,12 +173,13 @@ fi
 
 
 #############################################################################
-## 3a. Hyprland, Quickshell and MGEM
+## 3a. Hyprland, Quickshell, Gliff and MGEM
 #############################################################################
 ##
-## The Containerfile puts the RPMs in /rpms: Hyprland and Quickshell from
-## Niwaniwa's packages image, and mgem from its own repository. dnf pulls in
-## what they need from Fedora. The login screen then offers MGEM beside Plasma.
+## The Containerfile puts the RPMs in /rpms: Hyprland, Quickshell and Gliff, the
+## remote desktop, from Niwaniwa's packages image, and mgem from its own
+## repository. dnf pulls in what they need from Fedora. The login screen then
+## offers MGEM beside Plasma.
 
 pkg_install /rpms/*.rpm
 
@@ -187,6 +188,7 @@ pkg_install /rpms/*.rpm
 ## Qt's private API and has to be built for the very Qt in the image.
 Hyprland --version
 quickshell --version
+gliff --version
 install -d -m 0700 -o nobody /tmp/hyprland-check
 runuser -u nobody -- env HOME=/tmp/hyprland-check XDG_RUNTIME_DIR=/tmp/hyprland-check \
     Hyprland --verify-config --config /usr/share/mgem/hypr/mgem.lua | tee /tmp/hyprland-check.log
