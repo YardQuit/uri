@@ -7,7 +7,7 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=ab9f138cf9af444f559a75c865c3959574748ac7
+ARG MGEM_REF=90db2106c443d1ed12a51b544b97437ec7635bb3
 
 ## Hyprland, Quickshell and Gliff, built and published by Niwaniwa. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
