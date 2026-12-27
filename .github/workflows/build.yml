@@ -405,12 +405,24 @@ jobs:
           # images that sign fine here and are then rejected by every machine
           # that tries to upgrade. Checking here turns that into a red build now
           # instead of a stuck fleet later.
-          cosign verify \
-            --registry-username "${GITHUB_ACTOR}" \
-            --registry-password "${REGISTRY_TOKEN}" \
-            --key build_files/cosign.pub \
-            --insecure-ignore-tlog=true \
-            "${IMAGE_DIGEST}" > /dev/null
+          #
+          # The registry can take a moment to show a signature it has just
+          # accepted, so it is asked up to six times in about a minute.
+          for try in 1 2 3 4 5 6; do
+            if cosign verify \
+              --registry-username "${GITHUB_ACTOR}" \
+              --registry-password "${REGISTRY_TOKEN}" \
+              --key build_files/cosign.pub \
+              --insecure-ignore-tlog=true \
+              "${IMAGE_DIGEST}" > /dev/null; then
+              break
+            fi
+            if [ "${try}" = 6 ]; then
+              echo "::error::The signature does not verify against cosign.pub."
+              exit 1
+            fi
+            sleep 12
+          done
           echo "Signature verifies against the committed cosign.pub."
 
   # A nightly build publishes one new image version carrying three tags
