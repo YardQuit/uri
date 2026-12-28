@@ -64,6 +64,10 @@ That Steam is packaged by Flathub's volunteers and not by Valve, which makes a
 package for Debian and Ubuntu only. The rules that let it use game controllers
 are in the image.
 
+[Ladybird](https://ladybird.org) is in the image from its own repository, each night in its newest
+release. It is an alpha whose makers promise no security yet, so use another browser for anything
+you log in to.
+
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a

@@ -196,6 +196,41 @@ grep -qx 'config ok' /tmp/hyprland-check.log
 
 
 #############################################################################
+## 3b. Ladybird, a web browser
+#############################################################################
+##
+## From the project's own repository, always the newest release: the nightly
+## build picks it up. It is an alpha, and its makers promise no security yet, so
+## it is not made the usual browser. The packages and their list are checked
+## against build_files/ladybird.pub, whose fingerprint is
+##
+##   5C9B 16C6 7BF7 A50B 3EBD 2EE1 72FC 8B30 AFFC ACA6
+##
+## The repository is named here only and stays out of the image, so the ISO
+## builder of section 12 does not read it.
+
+mkdir -p /var/opt
+pkg_install --refresh --repofrompath=ladybird,https://rpm.ladybird.org \
+    --setopt=ladybird.gpgcheck=1 --setopt=ladybird.repo_gpgcheck=1 \
+    --setopt="ladybird.gpgkey=file://${CTX}/ladybird.pub" ladybird
+
+## The package goes to /opt, which is in /var here. Machines that are installed
+## already get nothing new there, so it moves to /usr/lib. sysfiles' tmpfiles.d
+## rule makes a link at the old place.
+mv /var/opt/ladybird /usr/lib/ladybird
+ln -sfn ../lib/ladybird/bin/ladybird /usr/bin/ladybird
+
+## Its programs are built on another Fedora. A library that is missing stops the
+## build here.
+missing=$(find /usr/lib/ladybird/bin /usr/lib/ladybird/libexec -type f -exec ldd {} + | grep 'not found' || true)
+if [ -n "${missing}" ]; then
+    echo "### LADYBIRD LACKS LIBRARIES:" >&2
+    echo "${missing}" >&2
+    exit 1
+fi
+
+
+#############################################################################
 ## 7. Clean up
 #############################################################################
 ##
