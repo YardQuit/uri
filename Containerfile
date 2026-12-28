@@ -7,7 +7,7 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=8556e38a286b797c7e8b8f44d9e0e9e878a06c0e
+ARG MGEM_REF=b5ec1d7ac039ba7b7a8e4ff6e8d94224cf070233
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
