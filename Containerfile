@@ -23,6 +23,9 @@ ARG TAILSCALE_APPLET_SHA256=54c812d23fea6a5b51d1c2a73c872f0b2e1a26165345b88c658e
 ARG VSCODIUM=1.143.17232
 ARG VSCODIUM_SHA256=2e7a6ca072782a22f19deae29d9c6ded3b63c723565264c7d2ea38c295d14323
 
+## The themes of Tuatara, the text editor: a commit of Tuatara-Editor/tuatara-themes.
+ARG TUATARA_THEMES=99ab62fcb5012a678c31eebbe42447ec4d70fda8
+
 ## Stage 1: build context.
 FROM scratch AS ctx
 COPY build_files /
@@ -77,6 +80,7 @@ FROM quay.io/fedora-ostree-desktops/kinoite:45
 ## build.sh section 9c checks the scope of the signature policy it writes
 ## against this. Empty for local builds, which skip that check.
 ARG IMAGE_REPO=""
+ARG TUATARA_THEMES
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=bind,from=mgem,source=/rpms,target=/rpms \

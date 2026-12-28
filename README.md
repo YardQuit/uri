@@ -68,6 +68,11 @@ are in the image.
 release. It is an alpha whose makers promise no security yet, so use another browser for anything
 you log in to.
 
+[Tuatara](https://github.com/Tuatara-Editor/tuatara), a text editor, is in the image from its own
+repository too, each night in its newest release. Its colour themes are there as well, and it starts
+in that of the Atari ST; `M-x load-theme` lists the others. That is set at the end of
+`~/.config/tuatara/init.lisp`, which is put there when you log in, unless you have one already.
+
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a

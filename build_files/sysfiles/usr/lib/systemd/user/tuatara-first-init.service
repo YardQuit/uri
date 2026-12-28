@@ -1,0 +1,11 @@
+[Unit]
+Description=First init file of the text editor Tuatara, for a home without one
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/mkdir -p %E/tuatara
+ExecStart=/usr/bin/cp --update=none /usr/share/tuatara-defaults/init.lisp %E/tuatara/init.lisp
+
+[Install]
+WantedBy=default.target

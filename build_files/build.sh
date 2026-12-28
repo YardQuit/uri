@@ -153,6 +153,16 @@ pkg_install() {
     pkg_cleanup
 }
 
+## The newest release of a program from its makers' own repository: NAME URL. The
+## packages and their list are checked against build_files/NAME.pub. The
+## repository is named here only and stays out of the image, so the ISO builder of
+## section 12 does not read it. The nightly build picks up a new release.
+
+pkg_install_from() {
+    pkg_install --refresh --repofrompath="$1,$2" --setopt="$1.gpgcheck=1" --setopt="$1.repo_gpgcheck=1" \
+        --setopt="$1.gpgkey=file://${CTX}/$1.pub" "$1"
+}
+
 if [ -n "${PACKAGES}" ]; then
     pkg_install_optional ${PACKAGES}
 fi
@@ -199,20 +209,13 @@ grep -qx 'config ok' /tmp/hyprland-check.log
 ## 3b. Ladybird, a web browser
 #############################################################################
 ##
-## From the project's own repository, always the newest release: the nightly
-## build picks it up. It is an alpha, and its makers promise no security yet, so
-## it is not made the usual browser. The packages and their list are checked
-## against build_files/ladybird.pub, whose fingerprint is
+## It is an alpha, and its makers promise no security yet, so it is not made the
+## usual browser. The fingerprint of its key is
 ##
 ##   5C9B 16C6 7BF7 A50B 3EBD 2EE1 72FC 8B30 AFFC ACA6
-##
-## The repository is named here only and stays out of the image, so the ISO
-## builder of section 12 does not read it.
 
 mkdir -p /var/opt
-pkg_install --refresh --repofrompath=ladybird,https://rpm.ladybird.org \
-    --setopt=ladybird.gpgcheck=1 --setopt=ladybird.repo_gpgcheck=1 \
-    --setopt="ladybird.gpgkey=file://${CTX}/ladybird.pub" ladybird
+pkg_install_from ladybird https://rpm.ladybird.org
 
 ## The package goes to /opt, which is in /var here. Machines that are installed
 ## already get nothing new there, so it moves to /usr/lib. sysfiles' tmpfiles.d
@@ -228,6 +231,33 @@ if [ -n "${missing}" ]; then
     echo "${missing}" >&2
     exit 1
 fi
+
+
+#############################################################################
+## 3c. Tuatara, a text editor
+#############################################################################
+##
+## The fingerprint of its repositories' key is
+##
+##   6F43 09AA B2F1 E4B9 B48F 3E0B 8813 D641 00DA 414C
+
+pkg_install_from tuatara https://tuatara-editor.github.io/tuatara-repositories/rpm/
+
+## Its package of themes, at the commit that the Containerfile names. It is loaded
+## from here, so nothing is fetched when Tuatara first starts.
+git clone --quiet https://github.com/Tuatara-Editor/tuatara-themes /tmp/themes
+install -d /usr/share/tuatara-themes
+git -C /tmp/themes archive "${TUATARA_THEMES}" -- ':(glob)*.lisp' LICENSE NOTICE README.md \
+    | tar -x -C /usr/share/tuatara-themes
+
+## Tuatara reads only a person's own init file, and writes one with every setting
+## explained when there is none. Here that one has the Atari ST theme too, and
+## tuatara-first-init.service copies it, at login, to a home without one.
+## This start of Tuatara also shows a library that is missing.
+XDG_CONFIG_HOME=/tmp/config tuatara --generate-config
+install -D -m 0644 /tmp/config/tuatara/generated-init.lisp /usr/share/tuatara-defaults/init.lisp
+cat "${CTX}/tuatara-theme.lisp" >> /usr/share/tuatara-defaults/init.lisp
+systemctl --global enable tuatara-first-init.service
 
 
 #############################################################################
