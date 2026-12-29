@@ -5,8 +5,7 @@ desktop for Hyprland with the character of GEM. It is Fedora Kinoite 45 with
 MGEM beside KDE Plasma, made from
 [bootc-image-template](https://github.com/YardQuit/bootc-image-template).
 
-MGEM is at an early stage: it has its window frame and scroll bars and no menu
-bar yet. Use uri on a virtual machine or a spare computer.
+MGEM has had no release yet. Use uri on a virtual machine or a spare computer.
 
 ## Install
 
@@ -28,14 +27,14 @@ At the login screen, choose *MGEM* in the list of sessions before logging in.
 
 ## Use
 
-A window with MGEM's frame opens at login. `mgem-demo icons` and `mgem-demo
-controls` in a terminal show the icons, buttons and menus. Until there is a menu
-bar, the keyboard does the rest:
+The menu bar is at the top, and the Control Panel is in its Desk menu. Some keys
+to begin with; Shortcuts in the Control Panel has them all:
 
 | Keys                          | What they do                       |
 | ----------------------------- | ---------------------------------- |
 | Super+Return                  | Open a terminal                    |
-| Super+D                       | Open the MGEM window again         |
+| Super+Space                   | Start a program by its name        |
+| Super+F                       | Open a file window                 |
 | Super+Q                       | Close the window                   |
 | Super+1, 2, 3                 | Go to Desktop, Strip or Grid       |
 | Super+Shift+1, 2, 3           | Take the window there              |
@@ -49,6 +48,13 @@ Settings of your own, such as a keyboard layout, go in
 ```lua
 hl.config({ input = { kb_layout = "no" } })
 ```
+
+Only root and the one account that Tailscale calls its operator can turn it on
+and off or sign in. "Allow this account to control Tailscale", under its icon in
+the menu bar, makes that your account and asks for an administrator's password.
+In a terminal it is `sudo tailscale set --operator=$USER`. Sign in with the
+switch there or with `tailscale up`: `tailscale login` begins a new profile, in
+which the operator has to be set again.
 
 ## Programs
 

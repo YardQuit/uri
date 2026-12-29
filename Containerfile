@@ -2,12 +2,13 @@
 ##
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
-##   2. "frame" builds mgem-frame, MGEM's plugin for Hyprland. "mgem" builds MGEM's
-##      RPM and gathers it with mgem-frame, Hyprland, Quickshell and Gliff.
+##   2. "frame" builds mgem-frame, MGEM's plugin for Hyprland, and "terminal"
+##      mgem-terminal. "mgem" builds MGEM's RPM and gathers it with both, Hyprland,
+##      Quickshell and Gliff.
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=225dc4e4c34b436789e684d21368b03b850a0416
+ARG MGEM_REF=edb4c815194c6b3a33a2eab892f8782cb783c398
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
@@ -48,6 +49,16 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-frame-rpm.sh /rpms
 
+## It fetches libghostty-vt and the Zig that compiles it, and checks them against the
+## sums in MGEM's terminal/library/pin.
+FROM registry.fedoraproject.org/fedora:45 AS terminal
+ARG MGEM_REF
+RUN dnf -y install --setopt=install_weak_deps=False cmake gcc-c++ git-core libxkbcommon-devel \
+        ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools rpm-build wayland-devel
+RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
+    && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
+    && /mgem/packaging/build-terminal-rpm.sh /rpms
+
 FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
@@ -62,6 +73,7 @@ COPY --from=packages /rpms /packages
 RUN cd /packages && cp aquamarine-* cpptrace-* gliff-* hyprcursor-* hyprgraphics-* hyprland-* \
         hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
 COPY --from=frame /rpms /rpms
+COPY --from=terminal /rpms /rpms
 
 RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
