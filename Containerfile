@@ -7,12 +7,12 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=0027bb56b236fee11ff23ee216928a87b1a464e6
+ARG MGEM_REF=9068522b9713c99236f6820e8d086dbf4642ce68
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
 ## the new tag is set here. Its scripts/packages-key.sh prints it.
-ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:38e76d5826da9879@sha256:1a1b08e8e6f59d7cf24291b1af97e0cdff4df0ec5272aa84289ec3c411202a7f
+ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:5c019bacbbd6f462@sha256:a0e98447ccfe0389fc07ee71e33b95a980e0e612bfa5fdff7e90e90f0175d332
 
 ## The Tailscale applet for MGEM's menu bar, a release and the checksum of its RPM.
 ARG TAILSCALE_APPLET=0.1.1
