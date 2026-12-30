@@ -2,13 +2,13 @@
 ##
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
-##   2. "frame" builds mgem-frame, MGEM's plugin for Hyprland, and "terminal"
-##      mgem-terminal. "mgem" builds MGEM's RPM and gathers it with both, Hyprland,
-##      Quickshell and Gliff.
+##   2. "frame" builds mgem-frame, MGEM's plugin for Hyprland, "terminal"
+##      mgem-terminal, and "helpers" mgem-helpers, its programs in Go. "mgem"
+##      builds MGEM's RPM and gathers it with these, Hyprland, Quickshell and Gliff.
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=f4c28704e4478596a50ba5cc7578ea116e701e72
+ARG MGEM_REF=89b32d22438f704c975de6a7c246263d77d1e13d
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
@@ -63,6 +63,14 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-terminal-rpm.sh /rpms
 
+## MGEM's programs in Go. They use Go's own library alone, so nothing is fetched for them.
+FROM registry.fedoraproject.org/fedora:45 AS helpers
+ARG MGEM_REF
+RUN dnf -y install --setopt=install_weak_deps=False dbus-daemon git-core golang rpm-build
+RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
+    && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
+    && /mgem/packaging/build-helpers-rpm.sh /rpms
+
 FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
@@ -80,6 +88,7 @@ COPY --from=packages /rpms /packages
 RUN cd /packages && cp cpptrace-* gliff-* mgem-hyprland-* quickshell-* /rpms/
 COPY --from=frame /rpms /rpms
 COPY --from=terminal /rpms /rpms
+COPY --from=helpers /rpms /rpms
 
 RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \

@@ -189,8 +189,8 @@ fi
 ##
 ## The Containerfile puts the RPMs in /rpms: Hyprland, Quickshell and Gliff, the
 ## remote desktop, from the image of mgem-packages, and mgem, mgem-frame, its frame
-## on other programs, and mgem-terminal from its own repository. dnf pulls in what
-## they need from Fedora. The login screen then offers MGEM beside Plasma. That
+## on other programs, mgem-terminal and mgem-helpers from its own repository. dnf
+## pulls in what they need from Fedora. The login screen then offers MGEM beside Plasma. That
 ## Hyprland is MGEM's own, in a folder of its own and without a session entry.
 
 pkg_install /rpms/*.rpm
