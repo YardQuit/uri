@@ -1,0 +1,37 @@
+# Rebuilds the tag "bootc" every night.
+#
+# It is published by the branch fedora-bootc, and GitHub runs a schedule only
+# from the default branch. So this asks build.yml of that branch to run; the
+# image is built, signed and published by the file as it is over there.
+name: Nightly bootc build
+
+on:
+  # After the build of the default branch, at 04:00, and its deleting of old
+  # versions.
+  schedule:
+    - cron: "30 06 * * *"
+  workflow_dispatch:
+
+jobs:
+  start:
+    name: Start the build of fedora-bootc
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write   # starting a workflow
+
+    steps:
+      # git answers 2 when the branch is not there. Any other failure is one.
+      - name: Start it, when the branch is there
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          status=0
+          git ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+              refs/heads/fedora-bootc > /dev/null || status=$?
+          case "${status}" in
+              0) gh workflow run build.yml --ref fedora-bootc --repo "${GITHUB_REPOSITORY}" ;;
+              2) echo "There is no branch fedora-bootc: nothing to build." ;;
+              *) exit "${status}" ;;
+          esac

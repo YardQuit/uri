@@ -435,13 +435,14 @@ jobs:
   # newest N can never take it away. ignore-versions matches a package version's
   # NAME, which for a container is its sha256 digest rather than any of its tags.
   #
-  # A signature is a version of its own, so 30 versions are about 15 images.
+  # A signature is a version of its own, and the branch fedora-bootc publishes to
+  # the same package, every night too (nightly-bootc.yml). That is four versions
+  # a night, so 60 versions are about 15 nights.
   #
-  # The tag "bootc" is published by another branch, only when that branch is
-  # pushed, while this job runs every night: counted by age, its image and the
-  # signature would soon be among the oldest, and a machine that follows it
-  # would find nothing, or an image it refuses. Both are named to
-  # ignore-versions, which leaves them out of the count and of the deleting.
+  # The image of the tag "bootc" and its signature are named to ignore-versions,
+  # which leaves them out of the count and of the deleting: a branch that has
+  # stopped building would otherwise lose them among the oldest, and a machine
+  # that follows it would find nothing, or an image it refuses.
   #
   # To keep everything instead, delete this job. To keep more or less history,
   # change min-versions-to-keep.
@@ -493,5 +494,5 @@ jobs:
         with:
           package-name: ${{ needs.build.outputs.image_name }}
           package-type: container
-          min-versions-to-keep: 30
+          min-versions-to-keep: 60
           ignore-versions: ${{ steps.keep.outputs.ignore }}
