@@ -12,7 +12,6 @@
 # is expected; losing a service out of the image while doing it is not, and
 # that is what the split prevents.
 
-alacritty
 bat
 btop
 chromium
@@ -20,13 +19,9 @@ distrobox
 dnf5-plugins
 fastfetch
 fd-find
-foot
 fzf
 htop
-konsole
 NetworkManager-tui
-ptyxis
 ripgrep
 steam-devices
 wl-clipboard
-xterm
