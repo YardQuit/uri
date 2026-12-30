@@ -19,6 +19,12 @@ ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:71d1f634e383124b@sha256:efc48b
 ARG TAILSCALE_APPLET=0.1.1
 ARG TAILSCALE_APPLET_SHA256=54c812d23fea6a5b51d1c2a73c872f0b2e1a26165345b88c658e93c2f859f148
 
+## The MEGA applet for the menu bar, a release and the checksums of its two RPMs.
+## MEGAcmd, which it shows, comes from MEGA's own repository in build.sh.
+ARG MEGACMD_APPLET=0.6.1
+ARG MEGACMD_APPLET_SHA256=13df08712737fe4506f3a92272bc54bc6e52d2a220821f27ec720c93635f5140
+ARG MEGACMD_APPLET_BAR_SHA256=d490638eb52a43128a5194883917fa79ce960d6075b09a4006a7f585fd3a722f
+
 ## VSCodium, to test MGEM with a program built on Electron: a release and the
 ## checksum of its RPM.
 ARG VSCODIUM=1.143.17232
@@ -61,6 +67,9 @@ FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
 ARG TAILSCALE_APPLET_SHA256
+ARG MEGACMD_APPLET
+ARG MEGACMD_APPLET_SHA256
+ARG MEGACMD_APPLET_BAR_SHA256
 ARG VSCODIUM
 ARG VSCODIUM_SHA256
 RUN dnf -y install --setopt=install_weak_deps=False git-core rpm-build
@@ -76,6 +85,11 @@ RUN rpm="tailscale-applet-${TAILSCALE_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
         "https://github.com/YardQuit/tailscale-applet/releases/download/v${TAILSCALE_APPLET}/${rpm}" \
     && echo "${TAILSCALE_APPLET_SHA256}  /rpms/${rpm}" | sha256sum --check
+RUN cd /rpms && release="https://github.com/YardQuit/megacmd-applet/releases/download/v${MEGACMD_APPLET}" \
+    && core="megacmd-applet-${MEGACMD_APPLET}-1.fc45.x86_64.rpm" \
+    && bar="megacmd-applet-quickshell-${MEGACMD_APPLET}-1.fc45.noarch.rpm" \
+    && curl --fail --silent --show-error --location --retry 3 --remote-name-all "${release}/${core}" "${release}/${bar}" \
+    && printf '%s  %s\n' "${MEGACMD_APPLET_SHA256}" "${core}" "${MEGACMD_APPLET_BAR_SHA256}" "${bar}" | sha256sum --check
 RUN rpm="codium-${VSCODIUM}-el8.x86_64.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
         "https://github.com/VSCodium/vscodium/releases/download/${VSCODIUM}/${rpm}" \

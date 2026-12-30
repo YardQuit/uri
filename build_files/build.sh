@@ -153,14 +153,15 @@ pkg_install() {
     pkg_cleanup
 }
 
-## The newest release of a program from its makers' own repository: NAME URL. The
-## packages and their list are checked against build_files/NAME.pub. The
-## repository is named here only and stays out of the image, so the ISO builder of
-## section 12 does not read it. The nightly build picks up a new release.
+## The newest release of a program from its makers' own repository: NAME URL, and
+## options for dnf after them. The packages and their list are checked against
+## build_files/NAME.pub. The repository is named here only and stays out of the
+## image, so the ISO builder of section 12 does not read it. The nightly build
+## picks up a new release.
 
 pkg_install_from() {
     pkg_install --refresh --repofrompath="$1,$2" --setopt="$1.gpgcheck=1" --setopt="$1.repo_gpgcheck=1" \
-        --setopt="$1.gpgkey=file://${CTX}/$1.pub" "$1"
+        --setopt="$1.gpgkey=file://${CTX}/$1.pub" "${@:3}" "$1"
 }
 
 if [ -n "${PACKAGES}" ]; then
@@ -239,7 +240,32 @@ fi
 
 
 #############################################################################
-## 3c. Tuatara, a text editor
+## 3c. MEGAcmd, which syncs folders with MEGA
+#############################################################################
+##
+## Its applet for the menu bar is among the RPMs of 3a. The fingerprint of
+## MEGA's key is
+##
+##   B01C 8118 8048 0C85 4C73  EC7E 1A66 4B78 7094 A482
+
+## Its own script is left out: it sets a kernel parameter, which a build may not, and
+## adds MEGA's repository to the system, while updates come with the image. The
+## parameter is set at boot, from the package's file in /etc/sysctl.d.
+pkg_install_from megacmd 'https://mega.nz/linux/repo/Fedora_$releasever/' --setopt=tsflags=noscripts
+
+## /opt is in /var, as for Ladybird. Its programs look for their libraries there,
+## by the link that sysfiles' tmpfiles.d rule makes.
+mv /var/opt/megacmd /usr/lib/megacmd
+missing=$(LD_LIBRARY_PATH=/usr/lib/megacmd/lib ldd /usr/bin/mega-cmd-server | grep 'not found' || true)
+if [ -n "${missing}" ]; then
+    echo "### MEGACMD LACKS LIBRARIES:" >&2
+    echo "${missing}" >&2
+    exit 1
+fi
+
+
+#############################################################################
+## 3d. Tuatara, a text editor
 #############################################################################
 ##
 ## The fingerprint of its repositories' key is

@@ -74,6 +74,14 @@ are in the image.
 release. It is an alpha whose makers promise no security yet, so use another browser for anything
 you log in to.
 
+The [MEGA applet](https://github.com/YardQuit/megacmd-applet) shows the folders that MEGAcmd syncs, in the
+menu bar. MEGAcmd is from MEGA's own repository. Turn it on for your account, then choose *Log in to
+MEGA* under the cloud icon:
+
+```bash
+systemctl --user enable --now mega-cmd-server.service
+```
+
 [Tuatara](https://github.com/Tuatara-Editor/tuatara), a text editor, is in the image from its own
 repository too, each night in its newest release. Its colour themes are there as well, and it starts
 in that of the Atari ST; `M-x load-theme` lists the others. That is set at the end of
