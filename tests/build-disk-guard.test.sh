@@ -26,29 +26,15 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
-REPO="${PWD}"
+# shellcheck source=tests/tree.sh
+. tests/tree.sh
 CONFIG="disk_config/disk.toml"
-
-WORK="$(mktemp -d)"
-trap 'rm -rf "${WORK}"' EXIT
 
 PASSED=0
 FAILED=0
 
 ok()  { printf '  ok    %s\n' "$1"; PASSED=$((PASSED + 1)); }
 bad() { printf '  FAIL  %s\n' "$1"; FAILED=$((FAILED + 1)); }
-
-# A throwaway copy of the repository, for the same reason the rename tests use
-# one: no git, so this works in a fresh copy of the template too.
-tree() {
-    local dst="${WORK}/$1"
-    rm -rf "${dst}"
-    mkdir -p "${dst}"
-    tar -cf - -C "${REPO}" \
-        --exclude=./.git --exclude=./output --exclude='./_build*' . \
-        | tar -xf - -C "${dst}"
-    printf '%s' "${dst}"
-}
 
 # Did the guard fire?
 #

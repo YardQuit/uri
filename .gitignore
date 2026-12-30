@@ -1,5 +1,6 @@
 # Local build output
 output/
+dist/
 _build*/
 
 # Never commit your cosign private key. The public half belongs in

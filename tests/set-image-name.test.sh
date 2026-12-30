@@ -23,10 +23,8 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
-REPO="${PWD}"
-
-WORK="$(mktemp -d)"
-trap 'rm -rf "${WORK}"' EXIT
+# shellcheck source=tests/tree.sh
+. tests/tree.sh
 
 PASSED=0
 FAILED=0
@@ -37,23 +35,6 @@ bad()  { printf '  FAIL  %s\n' "$1"; FAILED=$((FAILED + 1)); }
 skip() { printf '  skip  %s\n' "$1"; SKIPPED=$((SKIPPED + 1)); }
 check() {  # $1 what, $2 got, $3 want
     if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 - got '$2', wanted '$3'"; fi
-}
-
-# A throwaway copy of the working tree. $1 is a name under the temp directory.
-#
-# A plain file copy, not "git ls-files": this template is meant to be copied
-# into a new repository, and in the moment right after that - before the first
-# commit, or working from a downloaded tarball - git has nothing to list, so
-# every test below would fail for a reason that has nothing to do with the
-# rename script. The excludes mirror .gitignore.
-tree() {
-    local dst="${WORK}/$1"
-    rm -rf "${dst}"
-    mkdir -p "${dst}"
-    tar -cf - -C "${REPO}" \
-        --exclude=./.git --exclude=./output --exclude='./_build*' . \
-        | tar -xf - -C "${dst}"
-    printf '%s' "${dst}"
 }
 
 # Run the script inside a copy, discarding its output. Echoes the exit status.
