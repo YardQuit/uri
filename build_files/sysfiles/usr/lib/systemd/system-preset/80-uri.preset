@@ -1,5 +1,5 @@
-# What uri wants where Fedora's presets say otherwise. A new installation has no
-# machine-id, so its first start applies the presets.
+# What uri wants where Fedora's presets say otherwise. A start that systemd counts as
+# the first of an installation applies the presets.
 
 # The base lets others log in over SSH. A laptop is taken to other people's
 # networks, so the server is installed and off.

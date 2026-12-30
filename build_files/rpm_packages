@@ -40,6 +40,7 @@ NetworkManager-openconnect
 NetworkManager-config-connectivity-fedora
 NetworkManager-tui
 iwlegacy-firmware
+iwlwifi-dvm-firmware
 iwlbluetooth-firmware
 libertas-firmware
 b43-openfwwf

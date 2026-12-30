@@ -45,7 +45,7 @@ switch:
 ```bash
 sudo ostree admin pin booted
 sudo bootc switch ghcr.io/yardquit/uri:bootc
-sudo bootc status
+sudo bootc status --format humanreadable
 ```
 
 `bootc status` shows the image that is staged for the next start. Read its name:

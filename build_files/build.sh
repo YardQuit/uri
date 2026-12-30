@@ -192,7 +192,7 @@ required=(
     pipewire pipewire-alsa pipewire-pulseaudio wireplumber alsa-ucm alsa-sof-firmware
     # Wi-Fi.
     NetworkManager-wifi wpa_supplicant wireless-regdb
-    iwlwifi-dvm-firmware iwlwifi-mvm-firmware iwlwifi-mld-firmware
+    iwlwifi-mvm-firmware iwlwifi-mld-firmware
     # Passwords of programs, opened with the login password; the Secret portal asks for them there.
     gnome-keyring gnome-keyring-pam
     # Firmware and its updates, which the base has today.
@@ -1200,7 +1200,7 @@ done
 ## 13. Units as the presets have them
 #############################################################################
 ##
-## The first start of a new installation applies the presets. Where one says
+## A start that systemd counts as the first applies the presets. Where one says
 ## otherwise than this file, the machine differs from the image, so they are
 ## applied here and the build stops if they undo anything. What uri wants
 ## otherwise than Fedora is in the two files called 80-uri.preset.
@@ -1218,6 +1218,8 @@ for scope in --system --global; do
         echo "${undone}" >&2
         exit 1
     fi
+    echo "### Turned on by the presets (${scope}):"
+    comm -13 <(printf '%s\n' "${before}") <(unit_links)
 done
 
 for unit in sshd.service sshd.socket; do
