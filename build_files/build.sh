@@ -338,6 +338,40 @@ systemctl --global enable tuatara-first-init.service
 
 
 #############################################################################
+## 3e. 1Password, which keeps passwords
+#############################################################################
+##
+## The fingerprint of its key is
+##
+##   3FEF 9748 469A DBE1 5DA7  CA80 AC2D 6274 2012 EA22
+
+## The groups come first, with the numbers of sysfiles' sysusers.d file. Its own
+## script then gives the helper programs to them.
+systemd-sysusers /usr/lib/sysusers.d/10-onepassword.conf
+pkg_install_from 1password 'https://downloads.1password.com/linux/rpm/stable/$basearch'
+rm /etc/yum.repos.d/1password.repo
+
+## The script writes down who may let other programs, such as ssh, ask 1Password.
+## There is nobody in an image, so it is the first person of the machine.
+sed -i 's|\(policykit.owner">\)[^<]*<|\1unix-user:1000<|' /usr/share/polkit-1/actions/com.1password.1Password.policy
+test "$(grep -c 'owner">unix-user:1000<' /usr/share/polkit-1/actions/com.1password.1Password.policy)" = 2
+
+## /opt is in /var, as for Ladybird. The groups and rights go along.
+mv /var/opt/1Password /usr/lib/1Password
+test "$(cd /usr/lib/1Password && stat -c '%n %U:%G %a' chrome-sandbox 1Password-BrowserSupport 1password-mcp pam-mcp)" = \
+    "chrome-sandbox root:root 4755
+1Password-BrowserSupport root:onepassword 2755
+1password-mcp root:onepassword-mcp 2755
+pam-mcp root:onepassword-mcp 2755"
+missing=$(find /usr/lib/1Password -type f \( -perm /111 -o -name '*.node' \) ! -name '*.sh' -exec ldd {} + | grep 'not found' || true)
+if [ -n "${missing}" ]; then
+    echo "### 1PASSWORD LACKS LIBRARIES:" >&2
+    echo "${missing}" >&2
+    exit 1
+fi
+
+
+#############################################################################
 ## 4. The login screen
 #############################################################################
 ##

@@ -182,6 +182,16 @@ MEGA* under the cloud icon:
 systemctl --user enable --now mega-cmd-server.service
 ```
 
+[1Password](https://1password.com) is in the image from its makers' own repository, each night in its
+newest release. You install its browser extension yourself, in the browser. The first person of the
+machine, the one with the number 1000, can let `ssh` and other programs ask it for keys. A machine that
+comes from another image with 1Password can have other numbers for its two groups, and the extension
+then does not reach the program. This gives them the image's, from the next restart:
+
+```bash
+sudo groupmod -g 61001 onepassword && sudo groupmod -g 61002 onepassword-mcp
+```
+
 [Tuatara](https://github.com/Tuatara-Editor/tuatara), a text editor, is in the image from its own
 repository too, each night in its newest release. Its colour themes are there as well, and it starts
 in that of the Atari ST; `M-x load-theme` lists the others. That is set at the end of
