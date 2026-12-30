@@ -31,7 +31,7 @@ ARG VSCODIUM=1.143.17232
 ARG VSCODIUM_SHA256=2e7a6ca072782a22f19deae29d9c6ded3b63c723565264c7d2ea38c295d14323
 
 ## The themes of Tuatara, the text editor: a commit of Tuatara-Editor/tuatara-themes.
-ARG TUATARA_THEMES=99ab62fcb5012a678c31eebbe42447ec4d70fda8
+ARG TUATARA_THEMES=663f344ee5890ffea0c9a6c1ef273880e71717f9
 
 ## Stage 1: build context.
 FROM scratch AS ctx

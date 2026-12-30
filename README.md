@@ -193,9 +193,10 @@ sudo groupmod -g 61001 onepassword && sudo groupmod -g 61002 onepassword-mcp
 ```
 
 [Tuatara](https://github.com/Tuatara-Editor/tuatara), a text editor, is in the image from its own
-repository too, each night in its newest release. Its colour themes are there as well, and it starts
-in that of the Atari ST; `M-x load-theme` lists the others. That is set at the end of
-`~/.config/tuatara/init.lisp`, which is put there when you log in, unless you have one already.
+repository too, each night in its newest release. Its colour themes are there as well. Its window has
+MGEM's green theme, light or dark as the desktop is, and in a terminal it starts with the dark one;
+`M-x load-theme` lists the others. That is set at the end of `~/.config/tuatara/init.lisp`, which is
+put there when you log in, unless you have one already.
 
 ## Update
 
