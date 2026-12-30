@@ -431,11 +431,17 @@ jobs:
   # page fills up with a version per day and several GB each. This keeps the
   # most recent ones and deletes the rest.
   #
-  # "latest" always rides the newest version, so keeping the newest N can never
-  # take it away - that, not the ignore-versions line, is what protects it.
-  # ignore-versions matches a package version's NAME, which for a container is
-  # its sha256 digest rather than any of its tags, so '^latest$' matches
-  # nothing; it is kept as a harmless second pair of braces, not relied on.
+  # "latest" always rides the newest version of this branch, so keeping the
+  # newest N can never take it away. ignore-versions matches a package version's
+  # NAME, which for a container is its sha256 digest rather than any of its tags.
+  #
+  # A signature is a version of its own, so 30 versions are about 15 images.
+  #
+  # The tag "bootc" is published by another branch, only when that branch is
+  # pushed, while this job runs every night: counted by age, its image and the
+  # signature would soon be among the oldest, and a machine that follows it
+  # would find nothing, or an image it refuses. Both are named to
+  # ignore-versions, which leaves them out of the count and of the deleting.
   #
   # To keep everything instead, delete this job. To keep more or less history,
   # change min-versions-to-keep.
@@ -453,10 +459,39 @@ jobs:
       packages: write   # deleting package versions needs write, not read
 
     steps:
+      # A version is named by the sha256 of its manifest. When "bootc" is there
+      # and it or its signature cannot be read, nothing is deleted.
+      - name: Find the versions of the tag bootc
+        id: keep
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ needs.build.outputs.image_name }}
+        run: |
+          set -euo pipefail
+          # Without this a failure inside $(...) is passed over, and the hash of
+          # nothing would stand in for the version to keep.
+          shopt -s inherit_errexit
+
+          skopeo login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${REGISTRY_TOKEN}"
+          image="docker://${IMAGE,,}"
+          version_of() {
+              skopeo inspect --raw "${image}:$1" > "${RUNNER_TEMP}/manifest"
+              printf 'sha256:%s' "$(sha256sum < "${RUNNER_TEMP}/manifest" | cut -d' ' -f1)"
+          }
+
+          keep=latest
+          tags="$(skopeo list-tags "${image}")"
+          if jq -e '.Tags | index("bootc")' <<<"${tags}" > /dev/null; then
+              digest="$(version_of bootc)"
+              signature="$(version_of "sha256-${digest#sha256:}.sig")"
+              keep="${digest}|${signature}"
+          fi
+          echo "ignore=^(${keep})\$" >> "${GITHUB_OUTPUT}"
+
       - name: Delete all but the most recent versions
         uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
         with:
           package-name: ${{ needs.build.outputs.image_name }}
           package-type: container
           min-versions-to-keep: 30
-          ignore-versions: '^latest$'
+          ignore-versions: ${{ steps.keep.outputs.ignore }}
