@@ -1,4 +1,4 @@
-## Containerfile - the recipe for uri: Fedora Kinoite with MGEM installed.
+## Containerfile - the recipe for uri: fedora-bootc with the MGEM desktop.
 ##
 ##   1. "ctx" holds the build scripts and package lists, available during the
 ##      build and never part of the image.
@@ -104,9 +104,9 @@ RUN rpm="codium-${VSCODIUM}-el8.x86_64.rpm" \
         "https://github.com/VSCodium/vscodium/releases/download/${VSCODIUM}/${rpm}" \
     && echo "${VSCODIUM_SHA256}  /rpms/${rpm}" | sha256sum --check
 
-## Stage 3: the image. Kinoite brings KDE Plasma and its login screen, so there is
-## a desktop to fall back on, and MGEM is tested beside another one built on Qt.
-FROM quay.io/fedora-ostree-desktops/kinoite:45
+## Stage 3: the image. fedora-bootc has no desktop and no programs for one, so all
+## that MGEM and a laptop need comes from build.sh and its package list.
+FROM quay.io/fedora/fedora-bootc:45
 
 ## The repository this image gets published to, passed in by the workflow.
 ## build.sh section 9c checks the scope of the signature policy it writes

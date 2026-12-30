@@ -1,27 +1,197 @@
 # Packages installed into the image, one per line.
 # Blank lines and lines starting with # are ignored.
 #
-# One flat list, sorted alphabetically - easier to scan and to keep tidy than
-# grouped sections. Anything in the repos enabled in your base image works here.
-# To check a name before adding it:  dnf info <package>
+# The base is fedora-bootc, which has a kernel, most firmware, NetworkManager and
+# podman, but nothing of a desktop. Each group says what it is for. A name that
+# is not in the repositories is left out of the build and recorded in
+# /usr/share/image-build/skipped-packages. To check a name:  dnf info <package>
 #
-# Not every package the image installs is here, deliberately. Anything a later
-# section of build.sh needs by name - tuned and firewalld for the units it
-# enables, plymouth for the splash screen, fprintd for fingerprint login - is
-# installed there instead, beside the thing that needs it. Rewriting this list
-# is expected; losing a service out of the image while doing it is not, and
-# that is what the split prevents.
+# Weak dependencies are not installed (see build.sh), so what a program only
+# recommends is named here when it is wanted.
+#
+# What a later section of build.sh needs by name (tuned, firewalld, plymouth,
+# fprintd, the login screen) is installed there, beside what needs it. So is
+# what a computer cannot do without, such as Mesa, PipeWire, Wi-Fi and firmware:
+# a name missing there stops the build.
 
+# Graphics: video decoding and programs made for X11.
+vulkan-loader
+libva-intel-media-driver
+intel-vpl-gpu-rt
+xorg-x11-server-Xwayland
+
+# More of sound, the camera and the sound firmware of some laptops.
+pipewire-jack-audio-connection-kit
+pipewire-utils
+pipewire-gstreamer
+pipewire-plugin-libcamera
+libcamera-ipa
+rtkit
+alsa-utils
+intel-vsc-firmware
+
+# Older Wi-Fi firmware, mobile broadband, Bluetooth, VPN and names on the local
+# network.
+NetworkManager-bluetooth
+NetworkManager-wwan
+NetworkManager-ppp
+NetworkManager-openvpn
+NetworkManager-openconnect
+NetworkManager-config-connectivity-fedora
+NetworkManager-tui
+iwlegacy-firmware
+iwlbluetooth-firmware
+libertas-firmware
+b43-openfwwf
+b43-fwcutter
+bluez
+bluez-obexd
+ModemManager
+mobile-broadband-provider-info
+wireguard-tools
+openvpn
+dnsmasq
+nss-mdns
+
+# Power: battery, power profiles, temperature, screen brightness, two GPUs.
+upower
+tuned-ppd
+thermald
+intel-lpmd
+switcheroo-control
+brightnessctl
+
+# Memory: compressed swap, and ending a program that runs the machine out of it.
+zram-generator-defaults
+systemd-oomd-defaults
+
+# Logging in and the account.
+accountsservice
+xdg-user-dirs
+xdg-utils
+
+# Flatpak, the portals that programs ask the desktop through, and a browser.
+flatpak
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+chromium
+
+# Sound and video formats that Fedora ships.
+ffmpeg-free
+gstreamer1-plugins-base
+gstreamer1-plugins-good
+gstreamer1-plugins-bad-free
+gstreamer1-plugins-ugly-free
+gstreamer1-plugin-libav
+gstreamer1-plugin-dav1d
+
+# Fonts for the scripts of the world, emoji and mathematics.
+default-fonts-core-sans
+default-fonts-core-serif
+default-fonts-core-mono
+default-fonts-core-emoji
+default-fonts-core-math
+default-fonts-cjk-sans
+default-fonts-cjk-serif
+default-fonts-cjk-mono
+default-fonts-other-sans
+default-fonts-other-serif
+default-fonts-other-mono
+liberation-mono-fonts
+liberation-sans-fonts
+liberation-serif-fonts
+urw-base35-fonts
+adwaita-icon-theme
+adwaita-cursor-theme
+
+# Kinds of files, and highlighting in MGEM's text window.
+mailcap
+kf6-syntax-highlighting
+
+# Languages: every locale, and English spelling.
+glibc-all-langpacks
+langpacks-en
+hunspell
+hunspell-en-US
+hunspell-en-GB
+
+# Drives, memory cards and network shares, in the file window and elsewhere.
+udisks2
+gvfs
+gvfs-fuse
+gvfs-mtp
+gvfs-gphoto2
+gvfs-afc
+gvfs-smb
+gvfs-nfs
+cifs-utils
+fuse-sshfs
+
+# Printers and scanners.
+cups
+cups-browsed
+cups-filters
+cups-filters-driverless
+ipp-usb
+gutenprint-cups
+hplip
+printer-driver-brlaser
+ptouch-driver
+dymo-cups-drivers
+c2esp
+system-config-printer-udev
+sane-backends
+sane-backends-drivers-scanners
+sane-airscan
+libsane-hpaio
+
+# Things plugged in: phones, USB modems, docks, colour profiles, sensors, smart
+# cards, and the kernel modules that only some hardware needs.
+usbmuxd
+libimobiledevice
+usb_modeswitch
+bolt
+colord
+iio-sensor-proxy
+kernel-modules-extra
+usbutils
+pciutils
+pcsc-lite
+pcsc-lite-ccid
+opensc
+gnupg2-scdaemon
+smartmontools
+mcelog
+
+# In a virtual machine: clipboard, screen size and shutting down from the host.
+qemu-guest-agent
+spice-vdagent
+spice-webdavd
+hyperv-daemons
+open-vm-tools
+virtualbox-guest-additions
+
+# The record of what the system was asked to do, which Kinoite has on too.
+audit
+
+# Programs for the command line.
 bat
 btop
-chromium
 distrobox
 dnf5-plugins
 fastfetch
 fd-find
 fzf
 htop
-NetworkManager-tui
+man-pages
 ripgrep
-steam-devices
+rsync
+tree
+wget2-wget
+which
 wl-clipboard
+whois
+zip
+
+# The rules that let Steam from Flathub use game controllers.
+steam-devices

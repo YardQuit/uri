@@ -37,6 +37,22 @@ chmod -R +x /etc/cron.daily 2>/dev/null || true
 
 
 #############################################################################
+## 2. /opt and /usr/local
+#############################################################################
+##
+## fedora-bootc has them as folders of the image, which cannot be written on an
+## installed machine. Here they are links into /var, as on Fedora's Atomic
+## desktops: a person can put programs of their own there, and a machine that
+## comes from such a desktop keeps what it has in them. The base's own
+## tmpfiles.d rules make the folders in /var.
+
+find /opt /usr/local -mindepth 1 -type d -empty -delete
+rmdir /opt /usr/local
+ln -s var/opt /opt
+ln -s ../var/usrlocal /usr/local
+
+
+#############################################################################
 ## 3. Install packages
 #############################################################################
 ##
@@ -138,8 +154,12 @@ pkg_cleanup() {
 ## The rpm_packages list: a name that cannot be installed is recorded and the
 ## build carries on.
 
+## Weak dependencies are left out everywhere: the list and the packages' own
+## Requires say what is in the image. With them dnf brought about a hundred more,
+## parts of Plasma among them.
+
 pkg_install_optional() {
-    dnf install --setopt=strict=0 -y "$@"
+    dnf install --setopt=install_weak_deps=False --setopt=strict=0 -y "$@"
     pkg_cleanup
 }
 
@@ -149,7 +169,7 @@ pkg_install_optional() {
 ## has - dnf says so and exits 0.
 
 pkg_install() {
-    dnf install -y "$@"
+    dnf install --setopt=install_weak_deps=False -y "$@"
     pkg_cleanup
 }
 
@@ -163,6 +183,23 @@ pkg_install_from() {
     pkg_install --refresh --repofrompath="$1,$2" --setopt="$1.gpgcheck=1" --setopt="$1.repo_gpgcheck=1" \
         --setopt="$1.gpgkey=file://${CTX}/$1.pub" "${@:3}" "$1"
 }
+
+## What a computer cannot do without: a name that is missing stops the build.
+required=(
+    # Graphics.
+    mesa-dri-drivers mesa-vulkan-drivers mesa-libEGL mesa-libGL mesa-libgbm
+    # Sound.
+    pipewire pipewire-alsa pipewire-pulseaudio wireplumber alsa-ucm alsa-sof-firmware
+    # Wi-Fi.
+    NetworkManager-wifi wpa_supplicant wireless-regdb
+    iwlwifi-dvm-firmware iwlwifi-mvm-firmware iwlwifi-mld-firmware
+    # Passwords of programs, opened with the login password; the Secret portal asks for them there.
+    gnome-keyring gnome-keyring-pam
+    # Firmware and its updates, which the base has today.
+    amd-gpu-firmware amd-ucode-firmware atheros-firmware cirrus-audio-firmware intel-audio-firmware
+    intel-gpu-firmware mt7xxx-firmware realtek-firmware microcode_ctl fwupd
+)
+pkg_install "${required[@]}"
 
 if [ -n "${PACKAGES}" ]; then
     pkg_install_optional ${PACKAGES}
@@ -190,8 +227,9 @@ fi
 ## The Containerfile puts the RPMs in /rpms: Hyprland, Quickshell and Gliff, the
 ## remote desktop, from the image of mgem-packages, and mgem, mgem-frame, its frame
 ## on other programs, mgem-terminal and mgem-helpers from its own repository. dnf
-## pulls in what they need from Fedora. The login screen then offers MGEM beside Plasma. That
-## Hyprland is MGEM's own, in a folder of its own and without a session entry.
+## pulls in what they need from Fedora. MGEM is the only desktop in the image, and
+## the only one the login screen offers. Its Hyprland is in a folder of its own and
+## without a session entry.
 
 pkg_install /rpms/*.rpm
 
@@ -211,9 +249,7 @@ runuser -u nobody -- env HOME=/tmp/hyprland-check XDG_RUNTIME_DIR=/tmp/hyprland-
 grep -qx 'config ok' /tmp/hyprland-check.log
 
 
-## MGEM's own terminal and kitty are the only ones. Konsole comes with the base, and
-## Plasma's crash reporter goes with it.
-dnf5 -y remove konsole
+## MGEM's own terminal and kitty are the only ones.
 terminals=$(grep -lE '^Categories=(.*;)?TerminalEmulator(;|$)' /usr/share/applications/*.desktop | xargs -n1 basename | sort | paste -sd' ')
 if [ "${terminals}" != "kitty-open.desktop kitty.desktop mgem-terminal.desktop" ]; then
     echo "### OTHER TERMINALS THAN EXPECTED: ${terminals}" >&2
@@ -285,6 +321,7 @@ pkg_install_from tuatara https://tuatara-editor.github.io/tuatara-repositories/r
 
 ## Its package of themes, at the commit that the Containerfile names. It is loaded
 ## from here, so nothing is fetched when Tuatara first starts.
+pkg_install git-core
 git clone --quiet https://github.com/Tuatara-Editor/tuatara-themes /tmp/themes
 install -d /usr/share/tuatara-themes
 git -C /tmp/themes archive "${TUATARA_THEMES}" -- ':(glob)*.lisp' LICENSE NOTICE README.md \
@@ -298,6 +335,27 @@ XDG_CONFIG_HOME=/tmp/config tuatara --generate-config
 install -D -m 0644 /tmp/config/tuatara/generated-init.lisp /usr/share/tuatara-defaults/init.lisp
 cat "${CTX}/tuatara-theme.lisp" >> /usr/share/tuatara-defaults/init.lisp
 systemctl --global enable tuatara-first-init.service
+
+
+#############################################################################
+## 4. The login screen
+#############################################################################
+##
+## SDDM, drawing on Wayland. Its greeter needs a compositor of its own; that is
+## weston, which sddm-wayland-generic brings. SDDM still asks for Qt, a few KDE
+## libraries (kf6-kimageformats) and xorg-x11-xinit, but no part of Plasma and no
+## X server. sysfiles' /usr/lib/sddm/sddm.conf.d/10-uri.conf turns Wayland on and
+## starts weston with the keyboard layout of the system. Nobody is logged in
+## without a password.
+
+pkg_install sddm sddm-wayland-generic
+chmod 0755 /usr/libexec/uri-greeter-compositor
+systemctl enable sddm.service
+systemctl set-default graphical.target
+
+## A package that adds another desktop to the list is noticed here.
+test "$(ls /usr/share/wayland-sessions)" = mgem.desktop
+test -z "$(ls -A /usr/share/xsessions 2>/dev/null)"
 
 
 #############################################################################
@@ -447,6 +505,15 @@ authselect current | grep -qx -- '- with-fingerprint'
 ## upstream-blessed fix: remove it if the trackers above resolve, or if you
 ## ever build this image on a base that does not use composefs for /.
 systemctl mask systemd-remount-fs.service
+
+## The base lets others log in over SSH. A laptop is taken to other people's
+## networks, so the server is installed and off.
+systemctl disable sshd.service
+
+## Finds other machines by their names on the local network, ending in .local.
+rpm -q nss-mdns
+authselect enable-feature with-mdns4
+authselect current | grep -qx -- '- with-mdns4'
 
 ## An example. It needs no package: openssh-server is already installed in every
 ## base the Containerfile offers.
@@ -701,8 +768,8 @@ os_release_set() {
     fi
 }
 
-## A Fedora base's VERSION reads "44.20260819.0 (COSMIC Atomic)": keep the build
-## number, drop its edition label. Read the values through a subshell so the
+## A Fedora base's VERSION reads "44.20260819.0 (COSMIC Atomic)" or "45 (Forty
+## Five)": keep the number, drop the label. Read the values through a subshell so the
 ## sourced variables do not leak into the rest of this script.
 ##
 ## Every value is defaulted before use. This script runs under "set -u", so a
@@ -714,6 +781,9 @@ OS_NAME="$(. "${OS_RELEASE}"; printf '%s' "${NAME:-}")"
 OS_BUILD="$(. "${OS_RELEASE}"; printf '%s' "${VERSION:-}")"
 OS_BUILD="${OS_BUILD%% *}"
 [ -n "${OS_BUILD}" ] || OS_BUILD="$(. "${OS_RELEASE}"; printf '%s' "${VERSION_ID:-}")"
+## fedora-bootc says only the release, so the day of the build is added. The
+## machine's About page and the name of the ISO then tell builds apart.
+case "${OS_BUILD}" in *.*) ;; *) OS_BUILD="${OS_BUILD}.$(date -u +%Y%m%d).0" ;; esac
 
 os_release_set VARIANT           "\"URI Atomic\""
 os_release_set VARIANT_ID        "uri-atomic"
@@ -1065,21 +1135,21 @@ if rules[0].get("keyPath") != key or not os.path.exists(key):
 ## anacron's /var/spool/anacron, for instance, is already covered by
 ## /usr/lib/tmpfiles.d/cronie-anacron.conf from the cronie-anacron package.
 
-## geoclue is the exception that cannot live in that file. It arrives as a
-## dependency rather than a choice - xdg-desktop-portal pulls it in - and
-## creates /var/lib/geoclue during the build, which lint then flags. The rule
-## has to name geoclue's own user and group, and a tmpfiles rule naming a user
-## that does not exist is not merely ignored: systemd-tmpfiles reports
-## "Failed to resolve user" and exits non-zero, so the boot-time
-## systemd-tmpfiles-setup unit ends up FAILED - the same red unit this image
-## masks systemd-remount-fs to avoid. A base without geoclue would get exactly
-## that from a statically shipped line, so write the rule here, where the
-## build can see whether the user is actually there.
+## geoclue and openvpn cannot be in that file: their rules name their own users,
+## and a tmpfiles rule naming a user that does not exist is not merely ignored.
+## systemd-tmpfiles reports "Failed to resolve user" and exits non-zero, so the
+## boot-time systemd-tmpfiles-setup unit ends up FAILED. A rewritten package list
+## can leave either out, so their rules are written here, where the build can see
+## whether the user is there.
 
-if getent passwd geoclue >/dev/null 2>&1; then
-    printf 'd /var/lib/geoclue 0755 geoclue geoclue - -\n' \
-        > /usr/lib/tmpfiles.d/20-geoclue-var-dir.conf
-fi
+## openvpn's folder is its user's too.
+for owned in geoclue:0755 openvpn:0770; do
+    name="${owned%:*}"
+    if getent passwd "${name}" >/dev/null; then
+        printf 'd /var/lib/%s %s %s %s - -\n' "${name}" "${owned#*:}" "${name}" "${name}" \
+            > "/usr/lib/tmpfiles.d/20-${name}-var-dir.conf"
+    fi
+done
 
 
 #############################################################################
@@ -1090,9 +1160,11 @@ fi
 ## during the build is dead weight in the image - and "bootc container lint"
 ## flags it. tuned's scriptlet creates /run/tuned; systemd-tmpfiles recreates it
 ## on every boot from the rule tuned itself ships, so dropping it here costs
-## nothing.
+## nothing. The same goes for what the printing, network and login screen
+## packages leave there.
 
-rm -rf /run/tuned
+rm -rf /run/tuned /run/cups /run/hplip /run/lock /run/openvpn-client /run/openvpn-server /run/pppd \
+    /run/sddm /run/selinux-policy
 
 
 #############################################################################
@@ -1122,4 +1194,35 @@ for repo in /usr/share/dnf5/repos.d/*.repo; do
     [ -e "${repo}" ] || continue
     [ -e "/etc/yum.repos.d/${repo##*/}" ] && continue
     ln -s "../../usr/share/dnf5/repos.d/${repo##*/}" /etc/yum.repos.d/
+done
+
+#############################################################################
+## 13. Units as the presets have them
+#############################################################################
+##
+## The first start of a new installation applies the presets. Where one says
+## otherwise than this file, the machine differs from the image, so they are
+## applied here and the build stops if they undo anything. What uri wants
+## otherwise than Fedora is in the two files called 80-uri.preset.
+
+unit_links() {
+    find /etc/systemd -type l -printf '%p %l\n' | sort
+}
+
+for scope in --system --global; do
+    before="$(unit_links)"
+    systemctl "${scope}" preset-all
+    undone="$(comm -23 <(printf '%s\n' "${before}") <(unit_links))"
+    if [ -n "${undone}" ]; then
+        echo "error: the presets undo what the build set:" >&2
+        echo "${undone}" >&2
+        exit 1
+    fi
+done
+
+for unit in sshd.service sshd.socket; do
+    if [ "$(systemctl is-enabled "${unit}")" != disabled ]; then
+        echo "error: ${unit} is not off" >&2
+        exit 1
+    fi
 done

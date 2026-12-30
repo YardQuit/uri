@@ -1,9 +1,10 @@
 # uri
 
 A bootable Fedora image for testing [MGEM](https://github.com/YardQuit/mgem), a
-desktop for Hyprland with the character of GEM. It is Fedora Kinoite 45 with
-MGEM beside KDE Plasma, made from
-[bootc-image-template](https://github.com/YardQuit/bootc-image-template).
+desktop for Hyprland with the character of GEM, for laptops and virtual
+machines. It is made from fedora-bootc 45 with
+[bootc-image-template](https://github.com/YardQuit/bootc-image-template). MGEM is
+its only desktop.
 
 MGEM has had no release yet. Use uri on a virtual machine or a spare computer.
 
@@ -17,13 +18,17 @@ installer can erase the disk it installs on.
 `./scripts/run-vm.sh` starts that machine again.
 
 A computer that already runs a bootc system can switch instead, and go back
-with `sudo bootc rollback`:
+with `sudo bootc rollback`. A machine with uri as it was on Fedora Kinoite moves
+over with its next update. It keeps `/etc`, `/var` and the home folders, and
+loses Plasma and the programs that came with it, Firefox among them, which
+Flathub has too.
 
 ```bash
 sudo bootc switch ghcr.io/yardquit/uri:latest
 ```
 
-At the login screen, choose *MGEM* in the list of sessions before logging in.
+The login screen is SDDM. It has the keyboard layout of the system, which
+`localectl set-x11-keymap` sets.
 
 ## Use
 
@@ -59,8 +64,9 @@ which the operator has to be set again.
 ## Programs
 
 Chromium and VSCodium are in the image, to try MGEM's frame on other programs.
-More come from [Flathub](https://flathub.org), in Discover or in a terminal.
-Steam is one of them:
+More come from [Flathub](https://flathub.org), which is set up; there is no
+window for choosing them, so they are installed in a terminal. `flatpak search`
+finds them and `flatpak update` updates them. Steam is one of them:
 
 ```bash
 flatpak install flathub com.valvesoftware.Steam

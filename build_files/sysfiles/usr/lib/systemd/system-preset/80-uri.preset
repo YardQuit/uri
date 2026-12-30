@@ -1,0 +1,15 @@
+# What uri wants where Fedora's presets say otherwise. A new installation has no
+# machine-id, so its first start applies the presets.
+
+# The base lets others log in over SSH. A laptop is taken to other people's
+# networks, so the server is installed and off.
+disable sshd.service
+disable sshd.socket
+
+enable podman.socket
+enable tailscaled.service
+
+# Added beside another unit or set as the default by the build, which a preset
+# cannot say: left as they are.
+ignore fprintd.service
+ignore graphical.target

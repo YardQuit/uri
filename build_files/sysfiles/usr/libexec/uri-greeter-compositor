@@ -1,0 +1,8 @@
+#!/usr/bin/sh
+# Starts weston for the login screen with the keyboard layout of the system, which
+# localectl writes to /etc/vconsole.conf. Weston alone would take the US layout.
+ini="${XDG_RUNTIME_DIR:?}/greeter-weston.ini"
+[ ! -r /etc/vconsole.conf ] || . /etc/vconsole.conf
+printf '[keyboard]\nkeymap_layout=%s\nkeymap_variant=%s\nkeymap_model=%s\nkeymap_options=%s\n' \
+    "${XKBLAYOUT:-us}" "${XKBVARIANT:-}" "${XKBMODEL:-pc105}" "${XKBOPTIONS:-}" > "$ini"
+exec weston --shell=kiosk --config="$ini"
