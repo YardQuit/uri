@@ -291,7 +291,7 @@ git -C /tmp/themes archive "${TUATARA_THEMES}" -- ':(glob)*.lisp' LICENSE NOTICE
     | tar -x -C /usr/share/tuatara-themes
 
 ## Tuatara reads only a person's own init file, and writes one with every setting
-## explained when there is none. Here that one has the Atari ST theme too, and
+## explained when there is none. Here that one has MGEM's themes too, and
 ## tuatara-first-init.service copies it, at login, to a home without one.
 ## This start of Tuatara also shows a library that is missing.
 XDG_CONFIG_HOME=/tmp/config tuatara --generate-config
