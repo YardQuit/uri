@@ -6,29 +6,117 @@ machines. It is made from fedora-bootc 45 with
 [bootc-image-template](https://github.com/YardQuit/bootc-image-template). MGEM is
 its only desktop.
 
+This branch makes `ghcr.io/yardquit/uri:bootc`, a trial. `uri:latest` comes from
+the branch `main` and stays on Fedora Kinoite.
+
 MGEM has had no release yet. Use uri on a virtual machine or a spare computer.
 
 ## Install
 
-The *Build ISO* workflow under Actions makes an installer. Download the file it
-attaches, unpack it and boot it, in a virtual machine or from a USB stick. The
-installer can erase the disk it installs on.
+The *Build ISO* workflow under Actions, run from this branch, makes an
+installer. Download the file it attaches, unpack it and boot it, in a virtual
+machine or from a USB stick. The installer can erase the disk it installs on.
 
 `./scripts/run-vm.sh uri.iso` installs it in a virtual machine with QEMU, and
 `./scripts/run-vm.sh` starts that machine again.
 
-A computer that already runs a bootc system can switch instead, and go back
-with `sudo bootc rollback`. A machine with uri as it was on Fedora Kinoite moves
-over with its next update. It keeps `/etc`, `/var` and the home folders, and
-loses Plasma and the programs that came with it, Firefox among them, which
-Flathub has too.
+## Go over from uri on Kinoite
+
+A machine that follows `uri:latest` stays on Kinoite until you switch it.
+
+Before you do, save what only Plasma can read. Nothing in this image reads
+KWallet, where Plasma keeps passwords:
+
+* Export the passwords saved in Chromium, or in another browser of that family,
+  from its password page. It cannot read them without the wallet.
+* Export Firefox's passwords and bookmarks. Firefox is not in the image.
+* Copy out anything else you need from the wallet. KWalletManager shows what is
+  in it.
+* Have your Wi-Fi password at hand. A network whose password is in the wallet
+  asks for it again.
+
+Look at `rpm-ostree status` as well. `bootc switch` does not carry over
+packages that you have layered, removed or replaced with `rpm-ostree`, nor other
+changes of its kind that are listed there.
+
+Then keep the Kinoite system from being cleared away by later updates, and
+switch:
 
 ```bash
-sudo bootc switch ghcr.io/yardquit/uri:latest
+sudo ostree admin pin booted
+sudo bootc switch ghcr.io/yardquit/uri:bootc
+sudo bootc status
 ```
+
+`bootc status` shows the image that is staged for the next start. Read its name:
+it must be `ghcr.io/yardquit/uri:bootc`. The signature rule covers that
+repository only, so an image under a mistyped name would not be checked. Then
+restart:
+
+```bash
+systemctl reboot
+```
+
+The signature is checked as it is for `latest`: a machine with uri refuses an
+image of `ghcr.io/yardquit/uri` that is not signed with the project's key. Do
+not add `--enforce-container-sigpolicy`. bootc then refuses to switch, because
+the machine's policy accepts unsigned images from other places.
+
+`/etc`, `/var` and the home folders stay, with your accounts, Flatpaks and
+toolbox containers.
+
+Gone are Plasma and KDE's programs, such as Dolphin, Konsole and Discover,
+KWallet, Firefox (Flathub has it), input methods such as those for Chinese and
+Japanese, and the screen reader. The login screen is SDDM in place of Plasma's.
+
+The firewall changes from the zone `FedoraWorkstation` to `public`. Kinoite let
+other computers reach every port from 1025 up, and Samba's client service. Now
+they reach only SSH (whose server is off), mDNS and DHCPv6. A program that
+others connect to, such as a game you host or a file sharing program, needs its
+port opened, in the Firewall window of the Control Panel or in a terminal:
+
+```bash
+sudo firewall-cmd --permanent --add-port=22000/tcp
+sudo firewall-cmd --reload
+```
+
+A default zone that you have chosen yourself stays.
 
 The login screen is SDDM. It has the keyboard layout of the system, which
 `localectl set-x11-keymap` sets.
+
+## Go back
+
+Right after the switch:
+
+```bash
+sudo bootc rollback
+systemctl reboot
+```
+
+Plasma is back, with `/etc` as it was when you switched: what was changed there
+since, a new account for one, is left behind. `/var` and the home folders are as
+they are now.
+
+After a later update, `bootc rollback` goes to the earlier `bootc` image
+instead. The Kinoite system that you pinned is still there:
+
+```bash
+sudo ostree admin status
+```
+
+Count the systems in that list from 0, down to the one marked `Pinned: yes`, and
+give its number:
+
+```bash
+sudo ostree admin set-default N
+systemctl reboot
+```
+
+The menu at startup can pick it too, but it shows for only a second and the
+choice holds for that one start. Either way your passwords and `/etc` are as
+they were when you switched. An account made since is gone, though its home
+folder stays.
 
 ## Use
 
@@ -63,6 +151,8 @@ which the operator has to be set again.
 
 ## Programs
 
+The terminals are MGEM's own, `mgem-terminal`, and kitty.
+
 Chromium and VSCodium are in the image, to try MGEM's frame on other programs.
 More come from [Flathub](https://flathub.org), which is set up; there is no
 window for choosing them, so they are installed in a terminal. `flatpak search`
@@ -71,6 +161,10 @@ finds them and `flatpak update` updates them. Steam is one of them:
 ```bash
 flatpak install flathub com.valvesoftware.Steam
 ```
+
+To try programs without adding them to the system, `toolbox create` and
+`toolbox enter` give you a Fedora container that shares your home folder and
+screen. `distrobox` does the same with other distributions.
 
 That Steam is packaged by Flathub's volunteers and not by Valve, which makes a
 package for Debian and Ubuntu only. The rules that let it use game controllers
@@ -96,7 +190,8 @@ in that of the Atari ST; `M-x load-theme` lists the others. That is set at the e
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a
-day, and uses it from the next restart. To have it at once:
+day, and uses it from the next restart. `bootc` is built every night, as
+`latest` is, and so gets Fedora's fixes as often. To have it at once:
 
 ```bash
 sudo bootc upgrade && systemctl reboot
@@ -110,8 +205,9 @@ If the new one is no good, `sudo bootc rollback` and a restart bring back the la
 makes an ISO or a disk from it. The commit of MGEM in the image is `MGEM_REF` at
 the top of the `Containerfile`.
 
-GitHub builds the image every night and after each push, signs it and publishes
-it. The machines check the signature against `build_files/cosign.pub`.
+GitHub builds the image every night and after each push to this branch, signs it
+and publishes it as `bootc` and `bootc.YYYYMMDD`. The machines check the
+signature against `build_files/cosign.pub`.
 
 ## License
 
