@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Every tests/*.test.sh there is. They cover the two scripts that fail
       # quietly rather than loudly: the rename script, which rewrites every

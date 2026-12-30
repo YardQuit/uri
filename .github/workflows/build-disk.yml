@@ -71,7 +71,7 @@ jobs:
           df -h /
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Every per-project name in this repository - the image name here, the
       # signature policy scope in build_files/build.sh, the kickstart in
@@ -228,7 +228,7 @@ jobs:
       # it goes to one place or the other rather than both.
       - name: Attach ISO to the job
         if: ${{ !inputs.upload-to-s3 }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.IMAGE_NAME }}-iso
           path: output
