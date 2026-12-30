@@ -8,12 +8,12 @@
 ##   3. The image: the base and whatever build.sh does to it.
 
 ## The commit of MGEM to install. A newer one is taken by changing this line.
-ARG MGEM_REF=3547122c313d5ffcd964a7c1557320c5defab971
+ARG MGEM_REF=98b8f476b0ec90a9f1bfa655e53b7d1defe8788f
 
 ## Hyprland, Quickshell and Gliff, from YardQuit/mgem-packages. Quickshell works only
 ## with the Qt it was built for, so when Fedora updates Qt the build stops until
 ## the new tag is set here. Its scripts/packages-key.sh prints it.
-ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:5c019bacbbd6f462@sha256:a0e98447ccfe0389fc07ee71e33b95a980e0e612bfa5fdff7e90e90f0175d332
+ARG PACKAGES_IMAGE=ghcr.io/yardquit/mgem-packages:71d1f634e383124b@sha256:efc48bc5cd7a88b9df72861d36480c8012208e297644b34742c7a1b9bb2095c6
 
 ## The Tailscale applet for MGEM's menu bar, a release and the checksum of its RPM.
 ARG TAILSCALE_APPLET=0.1.1
@@ -35,16 +35,14 @@ COPY build_files /
 FROM ${PACKAGES_IMAGE} AS packages
 
 ## The plugin works only with the very Hyprland whose headers it is built with, so
-## both come from the same image. The headers of cpptrace and hyprtoolkit are not
-## needed.
+## both come from the same image.
 FROM registry.fedoraproject.org/fedora:45 AS frame
 ARG MGEM_REF
 COPY --from=packages /rpms /packages
 COPY --from=packages /devel /devel
-RUN rm /devel/{cpptrace,hyprtoolkit}-* \
-    && dnf -y install --setopt=install_weak_deps=False cmake gcc-c++ git-core glslang-devel \
-        libeis-devel lua-devel ninja-build pango-devel rpm-build /devel/*.rpm \
-        /packages/{aquamarine,hyprcursor,hyprgraphics,hyprland-[0-9],hyprlang,hyprutils,hyprwire}*.rpm
+RUN dnf -y install --setopt=install_weak_deps=False cmake gcc-c++ git-core glslang-devel \
+        libeis-devel lua-devel ninja-build pango-devel rpm-build \
+        /devel/mgem-hyprland-devel-*.rpm /packages/mgem-hyprland-*.rpm
 RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-frame-rpm.sh /rpms
@@ -70,8 +68,7 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-rpm.sh /rpms
 COPY --from=packages /rpms /packages
-RUN cd /packages && cp aquamarine-* cpptrace-* gliff-* hyprcursor-* hyprgraphics-* hyprland-* \
-        hyprlang-* hyprtoolkit-* hyprutils-* hyprwire-* quickshell-* xdg-desktop-portal-hyprland-* /rpms/
+RUN cd /packages && cp cpptrace-* gliff-* mgem-hyprland-* quickshell-* /rpms/
 COPY --from=frame /rpms /rpms
 COPY --from=terminal /rpms /rpms
 

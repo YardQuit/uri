@@ -189,14 +189,15 @@ fi
 ## The Containerfile puts the RPMs in /rpms: Hyprland, Quickshell and Gliff, the
 ## remote desktop, from the image of mgem-packages, and mgem, mgem-frame, its frame
 ## on other programs, and mgem-terminal from its own repository. dnf pulls in what
-## they need from Fedora. The login screen then offers MGEM beside Plasma.
+## they need from Fedora. The login screen then offers MGEM beside Plasma. That
+## Hyprland is MGEM's own, in a folder of its own and without a session entry.
 
 pkg_install /rpms/*.rpm
 
 ## Each program starts far enough to print its version, so a library that
 ## changed in Fedora shows up here and not at the login screen. Quickshell uses
 ## Qt's private API and has to be built for the very Qt in the image.
-Hyprland --version
+/usr/lib64/mgem/hyprland/bin/Hyprland --version
 quickshell --version
 gliff --version
 ## The terminal needs a window for that, so its libraries are looked for instead.
@@ -205,7 +206,7 @@ grep -q libQt6Quick /tmp/terminal-libraries.log
 if grep 'not found' /tmp/terminal-libraries.log; then exit 1; fi
 install -d -m 0700 -o nobody /tmp/hyprland-check
 runuser -u nobody -- env HOME=/tmp/hyprland-check XDG_RUNTIME_DIR=/tmp/hyprland-check \
-    Hyprland --verify-config --config /usr/share/mgem/hypr/mgem.lua | tee /tmp/hyprland-check.log
+    /usr/lib64/mgem/hyprland/bin/Hyprland --verify-config --config /usr/share/mgem/hypr/mgem.lua | tee /tmp/hyprland-check.log
 grep -qx 'config ok' /tmp/hyprland-check.log
 
 
