@@ -58,7 +58,7 @@ which the operator has to be set again.
 
 ## Programs
 
-Chromium and VSCodium are in the image, to try MGEM's frame on other programs.
+Chromium is in the image, to try MGEM's frame on other programs.
 More come from [Flathub](https://flathub.org), in Discover or in a terminal.
 Steam is one of them:
 

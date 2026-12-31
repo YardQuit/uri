@@ -211,11 +211,11 @@ runuser -u nobody -- env HOME=/tmp/hyprland-check XDG_RUNTIME_DIR=/tmp/hyprland-
 grep -qx 'config ok' /tmp/hyprland-check.log
 
 
-## MGEM's own terminal and kitty are the only ones. Konsole comes with the base, and
+## MGEM's own terminal is the only one. Konsole comes with the base, and
 ## Plasma's crash reporter goes with it.
 dnf5 -y remove konsole
 terminals=$(grep -lE '^Categories=(.*;)?TerminalEmulator(;|$)' /usr/share/applications/*.desktop | xargs -n1 basename | sort | paste -sd' ')
-if [ "${terminals}" != "kitty-open.desktop kitty.desktop mgem-terminal.desktop" ]; then
+if [ "${terminals}" != "mgem-terminal.desktop" ]; then
     echo "### OTHER TERMINALS THAN EXPECTED: ${terminals}" >&2
     exit 1
 fi
