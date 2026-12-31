@@ -25,11 +25,6 @@ ARG MEGACMD_APPLET=0.6.1
 ARG MEGACMD_APPLET_SHA256=13df08712737fe4506f3a92272bc54bc6e52d2a220821f27ec720c93635f5140
 ARG MEGACMD_APPLET_BAR_SHA256=d490638eb52a43128a5194883917fa79ce960d6075b09a4006a7f585fd3a722f
 
-## VSCodium, to test MGEM with a program built on Electron: a release and the
-## checksum of its RPM.
-ARG VSCODIUM=1.143.17232
-ARG VSCODIUM_SHA256=2e7a6ca072782a22f19deae29d9c6ded3b63c723565264c7d2ea38c295d14323
-
 ## The themes of Tuatara, the text editor: a commit of Tuatara-Editor/tuatara-themes.
 ARG TUATARA_THEMES=663f344ee5890ffea0c9a6c1ef273880e71717f9
 
@@ -78,8 +73,6 @@ ARG TAILSCALE_APPLET_SHA256
 ARG MEGACMD_APPLET
 ARG MEGACMD_APPLET_SHA256
 ARG MEGACMD_APPLET_BAR_SHA256
-ARG VSCODIUM
-ARG VSCODIUM_SHA256
 RUN dnf -y install --setopt=install_weak_deps=False git-core rpm-build
 RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
@@ -99,10 +92,6 @@ RUN cd /rpms && release="https://github.com/YardQuit/megacmd-applet/releases/dow
     && bar="megacmd-applet-quickshell-${MEGACMD_APPLET}-1.fc45.noarch.rpm" \
     && curl --fail --silent --show-error --location --retry 3 --remote-name-all "${release}/${core}" "${release}/${bar}" \
     && printf '%s  %s\n' "${MEGACMD_APPLET_SHA256}" "${core}" "${MEGACMD_APPLET_BAR_SHA256}" "${bar}" | sha256sum --check
-RUN rpm="codium-${VSCODIUM}-el8.x86_64.rpm" \
-    && curl --fail --silent --show-error --location --retry 3 --output "/rpms/${rpm}" \
-        "https://github.com/VSCodium/vscodium/releases/download/${VSCODIUM}/${rpm}" \
-    && echo "${VSCODIUM_SHA256}  /rpms/${rpm}" | sha256sum --check
 
 ## Stage 3: the image. fedora-bootc has no desktop and no programs for one, so all
 ## that MGEM and a laptop need comes from build.sh and its package list.

@@ -151,9 +151,9 @@ which the operator has to be set again.
 
 ## Programs
 
-The terminals are MGEM's own, `mgem-terminal`, and kitty.
+The terminal is MGEM's own, `mgem-terminal`.
 
-Chromium and VSCodium are in the image, to try MGEM's frame on other programs.
+Chromium is in the image, to try MGEM's frame on other programs.
 More come from [Flathub](https://flathub.org), which is set up; there is no
 window for choosing them, so they are installed in a terminal. `flatpak search`
 finds them and `flatpak update` updates them. Steam is one of them:

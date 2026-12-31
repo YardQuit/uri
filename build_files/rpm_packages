@@ -183,7 +183,6 @@ dnf5-plugins
 fastfetch
 fd-find
 fzf
-htop
 man-pages
 ripgrep
 rsync
