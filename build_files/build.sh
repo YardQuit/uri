@@ -226,10 +226,10 @@ fi
 ##
 ## The Containerfile puts the RPMs in /rpms: Hyprland, Quickshell and Gliff, the
 ## remote desktop, from the image of mgem-packages, and mgem, mgem-frame, its frame
-## on other programs, mgem-terminal and mgem-helpers from its own repository. dnf
-## pulls in what they need from Fedora. MGEM is the only desktop in the image, and
-## the only one the login screen offers. Its Hyprland is in a folder of its own and
-## without a session entry.
+## on other programs, mgem-terminal, mgem-helpers and mgem-greeter, its login screen,
+## from its own repository. dnf pulls in what they need from Fedora. MGEM is the only
+## desktop in the image, and the only one the login screen offers. Its Hyprland is in
+## a folder of its own and without a session entry.
 
 pkg_install /rpms/*.rpm
 
@@ -375,12 +375,14 @@ fi
 ## 4. The login screen
 #############################################################################
 ##
-## SDDM, drawing on Wayland. Its greeter needs a compositor of its own; that is
+## MGEM's own, which is mgem-greeter with greetd, and nobody is logged in without a
+## password. "sudo mgem-greeter off" goes back to SDDM, which stays installed for that.
+##
+## SDDM draws on Wayland. Its greeter needs a compositor of its own; that is
 ## weston, which sddm-wayland-generic brings. SDDM still asks for Qt, a few KDE
 ## libraries (kf6-kimageformats) and xorg-x11-xinit, but no part of Plasma and no
 ## X server. sysfiles' /usr/lib/sddm/sddm.conf.d/10-uri.conf turns Wayland on and
-## starts weston with the keyboard layout of the system. Nobody is logged in
-## without a password.
+## starts weston with the keyboard layout of the system.
 
 pkg_install sddm sddm-wayland-generic
 chmod 0755 /usr/libexec/uri-greeter-compositor
@@ -390,6 +392,10 @@ systemctl set-default graphical.target
 ## A package that adds another desktop to the list is noticed here.
 test "$(ls /usr/share/wayland-sessions)" = mgem.desktop
 test -z "$(ls -A /usr/share/xsessions 2>/dev/null)"
+
+## After SDDM, which it notes as the one to go back to, and once there is a desktop
+## to log in to. 80-uri.preset has the same choice for the first start of a machine.
+mgem-greeter on
 
 
 #############################################################################
@@ -1199,6 +1205,10 @@ done
 
 rm -rf /run/tuned /run/cups /run/hplip /run/lock /run/openvpn-client /run/openvpn-server /run/pppd \
     /run/sddm /run/selinux-policy
+
+## greetd puts settings in the home of its account. mgem-greeter.service makes that
+## home anew at each start.
+rm -rf /var/lib/greetd/.config
 
 
 #############################################################################

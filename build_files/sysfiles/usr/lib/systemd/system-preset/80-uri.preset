@@ -6,6 +6,10 @@
 disable sshd.service
 disable sshd.socket
 
+# MGEM's login screen. SDDM is there for "mgem-greeter off".
+enable mgem-greeter.service
+disable sddm.service
+
 enable podman.socket
 enable tailscaled.service
 

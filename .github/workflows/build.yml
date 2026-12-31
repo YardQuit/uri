@@ -318,6 +318,12 @@ jobs:
             } >> "${GITHUB_STEP_SUMMARY}"
           fi
 
+      - name: Check the login screen in the image
+        env:
+          IMAGE: ${{ steps.build.outputs.image_name }}
+          TAGS: ${{ steps.build.outputs.tags }}
+        run: ./tests/image.sh "localhost/${IMAGE}:${TAGS%% *}"
+
       # Everything below only runs for real builds of the repository's default
       # branch and of fedora-bootc, so pull requests can never publish or sign
       # an image.

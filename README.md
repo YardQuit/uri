@@ -67,7 +67,8 @@ toolbox containers.
 
 Gone are Plasma and KDE's programs, such as Dolphin, Konsole and Discover,
 KWallet, Firefox (Flathub has it), input methods such as those for Chinese and
-Japanese, and the screen reader. The login screen is SDDM in place of Plasma's.
+Japanese, and the screen reader. The login screen is MGEM's in place of
+Plasma's.
 
 The firewall changes from the zone `FedoraWorkstation` to `public`. Kinoite let
 other computers reach every port from 1025 up, and Samba's client service. Now
@@ -82,8 +83,24 @@ sudo firewall-cmd --reload
 
 A default zone that you have chosen yourself stays.
 
-The login screen is SDDM. It has the keyboard layout of the system, which
+## The login screen
+
+It is MGEM's own, and lists people by their full names. Someone without one, such
+as an account from the installer whose "Full name" was left empty, chooses
+"Someone else..." and types the login name; when nobody has a full name, the
+field for it is there at once. `sudo usermod -c "Full Name" LOGIN` gives an
+account one. The keyboard layout is that of the system, which
 `localectl set-x11-keymap` sets.
+
+SDDM is installed as well. This goes back to it from the next restart, and
+`sudo mgem-greeter on` takes MGEM's again:
+
+```bash
+sudo mgem-greeter off
+```
+
+If no login screen comes, press Ctrl+Alt+F3 and log in there to type that.
+Updates leave a machine that has gone back to SDDM there.
 
 ## Go back
 
