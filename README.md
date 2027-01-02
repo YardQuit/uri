@@ -219,8 +219,9 @@ MGEM's green theme, light or dark as the desktop is, and in a terminal it starts
 put there when you log in, unless you have one already.
 
 What Tuatara's README lists under "What to install beside it" is in the image: among others
-LibreOffice, for Office documents, and LaTeX, for Org documents as PDF. So is kitty, for Tuatara's
-package of that name; MGEM's terminal stays the usual one. Language servers are not.
+LibreOffice, for Office documents. So is kitty, for Tuatara's package of that name; MGEM's terminal
+stays the usual one. Language servers are not, nor is LaTeX, which Org documents need to become PDFs:
+install [TeX Live](https://tug.org/texlive/) yourself for that.
 
 [etesync-dav](https://github.com/etesync/etesync-dav) lets the programs on this computer reach the
 calendars and contacts of an [EteSync](https://www.etesync.com) account. It is off until you add your

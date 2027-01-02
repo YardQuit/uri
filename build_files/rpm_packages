@@ -207,10 +207,9 @@ steam-devices
 
 # What Tuatara, the text editor, lists in its README under "What to install
 # beside it": pictures, PDFs, archives, spelling, git, manual pages, encrypted
-# files, other machines, Office documents, Org documents as PDF, mail as it
-# looks, and the terminal that its package kitty is for.
+# files, other machines, Office documents, mail as it looks, and the terminal
+# that its package kitty is for. LaTeX, for Org documents as PDF, is left out.
 7zip
-biber
 bsdtar
 bubblewrap
 curl
@@ -229,31 +228,6 @@ libsecret
 man-db
 openssh-clients
 poppler-utils
-tex(amsmath.sty)
-tex(amssymb.sty)
-tex(booktabs.sty)
-tex(capt-of.sty)
-tex(etoc.sty)
-tex(fancyhdr.sty)
-tex(float.sty)
-tex(fontspec.sty)
-tex(fvextra.sty)
-tex(geometry.sty)
-tex(graphicx.sty)
-tex(hyperref.sty)
-tex(lastpage.sty)
-tex(longtable.sty)
-tex(multicol.sty)
-tex(rotating.sty)
-tex(titlesec.sty)
-tex(ulem.sty)
-tex(wrapfig.sty)
-tex(xcolor.sty)
-tex(xltabular.sty)
-texlive-biblatex
-texlive-bibtex
-texlive-makeindex
-texlive-xetex
 util-linux
 weasyprint
 xclip
