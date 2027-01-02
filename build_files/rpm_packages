@@ -137,6 +137,7 @@ ipp-usb
 gutenprint-cups
 hplip
 printer-driver-brlaser
+splix
 ptouch-driver
 dymo-cups-drivers
 c2esp
@@ -160,6 +161,10 @@ pciutils
 pcsc-lite
 pcsc-lite-ccid
 opensc
+fido2-tools
+pam-u2f
+pamu2fcfg
+yubikey-manager
 gnupg2-scdaemon
 smartmontools
 mcelog
@@ -193,6 +198,9 @@ which
 wl-clipboard
 whois
 zip
+
+# Writes Fedora and other images to USB sticks.
+mediawriter
 
 # The rules that let Steam from Flathub use game controllers.
 steam-devices
