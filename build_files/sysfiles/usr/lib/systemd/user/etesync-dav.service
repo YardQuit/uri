@@ -1,0 +1,49 @@
+[Unit]
+Description=EteSync's calendars and contacts for the programs on this computer
+Documentation=https://github.com/etesync/etesync-dav
+# "etesync-dav manage add NAME" makes the folder and this file.
+ConditionPathExists=%h/.local/share/etesync-dav/etesync_creds
+
+[Service]
+ExecStart=/usr/bin/etesync-dav
+Restart=on-failure
+RestartSec=10
+# Its web page lets every account on the computer add to these, without a password.
+Environment=ETESYNC_NO_WEBUI=1
+
+# Of the home it sees its own folder alone.
+ProtectHome=tmpfs
+BindPaths=%h/.local/share/etesync-dav
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0077
+
+# The network is open to it, as it must reach EteSync's server; AF_UNIX is for
+# looking up names.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# A calendar made to use up the computer stops here.
+MemoryMax=1G
+TasksMax=128
+
+[Install]
+WantedBy=default.target

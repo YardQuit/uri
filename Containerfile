@@ -66,6 +66,21 @@ RUN git clone --quiet https://github.com/YardQuit/mgem /mgem \
     && git -C /mgem checkout --quiet --detach "${MGEM_REF}" \
     && /mgem/packaging/build-helpers-rpm.sh /rpms
 
+## etesync-dav, which Fedora lacks: what it needs beside Fedora's packages, each file
+## checked against the sums in build_files/etesync-pins.txt. etebase is built from its
+## source, with the crates its Cargo.lock names and with Fedora's OpenSSL.
+FROM registry.fedoraproject.org/fedora:45 AS etesync
+RUN dnf -y install --setopt=install_weak_deps=False cargo gcc maturin openssl-devel \
+        perl-interpreter pkgconf python3-pip python3-setuptools
+COPY --from=ctx /etesync-pins.txt /
+## With SOURCE_DATE_EPOCH set, Python's compiled files do not depend on dates, which
+## an installed computer has otherwise than the image.
+RUN export SOURCE_DATE_EPOCH=1577836800 OPENSSL_NO_VENDOR=1 MATURIN_PEP517_ARGS=--locked \
+    && python3 -m venv --system-site-packages --without-pip /usr/lib/etesync-dav \
+    && python3 -I -m pip --python /usr/lib/etesync-dav install --no-cache-dir --no-deps --no-build-isolation \
+        --require-hashes --only-binary :all: --no-binary etebase,etesync --requirement /etesync-pins.txt \
+    && sed -i '1s/$/ -I/' /usr/lib/etesync-dav/bin/etesync-dav
+
 FROM registry.fedoraproject.org/fedora:45 AS mgem
 ARG MGEM_REF
 ARG TAILSCALE_APPLET
@@ -105,6 +120,7 @@ ARG TUATARA_THEMES
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=bind,from=mgem,source=/rpms,target=/rpms \
+    --mount=type=bind,from=etesync,source=/usr/lib/etesync-dav,target=/etesync-dav \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \

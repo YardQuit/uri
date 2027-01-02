@@ -1,0 +1,29 @@
+# What etesync-dav needs that Fedora lacks or has in another version, each with the
+# checksum of its file on PyPI. The Containerfile's stage "etesync" installs them;
+# the rest comes from Fedora, in build.sh.
+#
+# msgpack's file is for Python 3.15 alone. When Fedora's Python changes the build
+# stops here, until the checksum of the file for the new one is set.
+
+etesync-dav==0.38.0 --hash=sha256:1b98a76518c506cc5240bdbd8613a5211baf63e31caed7c1e4c0bca73da32eef
+
+# The encryption and the way to EteSync's server, by the same maker. This is its
+# source: the file that is ready made has an OpenSSL of its own inside, older than
+# Fedora's and out of reach of Fedora's updates.
+etebase==0.33.0 --hash=sha256:67245d7f016b4437dcfe818caefc177e727080fcf30af9464cdfcc64474bd02c
+
+# The server for calendars and contacts. Fedora has it too, but etesync-dav has
+# stopped working with a newer one several times, so the two change together.
+radicale==3.9.4 --hash=sha256:876d71495ce62b0ec87a547285a95571b814d5b3f693eb1c341dfdfc3878b36d
+
+# Newer than Fedora's. The older msgpack has known flaws.
+flask-wtf==1.3.0 --hash=sha256:dc5e3a4ce97f75c47bf6c1c72ad2c3b7bdf579a2ed13aebcc5d3d81fe2571160
+msgpack==1.2.4 --hash=sha256:e7ae8cf6012372cecb43016132d1b87ccc2ebb8ae5ab5078687399e82423386a
+
+# For accounts of EteSync 1.0, without which 0.38.0 does not start. They go with
+# the release after it, and peewee can then be Fedora's. etesync has no wheel and
+# is built from its source.
+etesync==0.12.1 --hash=sha256:f20f7e9922ee789c4b71379676ebfe656b675913fe524f2ee722e1b9ef4e5197
+furl==2.1.4 --hash=sha256:da34d0b34e53ffe2d2e6851a7085a05d96922b5b578620a37377ff1dbeeb11c8
+orderedmultidict==1.0.2 --hash=sha256:ab5044c1dca4226ae4c28524cfc5cc4c939f0b49e978efa46a6ad6468049f79b
+peewee==3.19.0 --hash=sha256:de220b94766e6008c466e00ce4ba5299b9a832117d9eb36d45d0062f3cfd7417

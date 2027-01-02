@@ -376,6 +376,27 @@ fi
 
 
 #############################################################################
+## 3f. etesync-dav, the way to EteSync's calendars and contacts
+#############################################################################
+##
+## It lets a program that knows CalDAV and CardDAV reach an EteSync account, on this
+## computer alone. Fedora does not have it. The Containerfile's stage "etesync" makes
+## its folder, with what it needs that Fedora lacks; the rest is Fedora's and gets
+## its fixes each night. Its unit is off until a person turns it on.
+
+pkg_install python3-appdirs python3-cryptography python3-defusedxml python3-flask python3-passlib \
+    python3-pysocks python3-requests python3-vobject python3-wtforms
+cp -a /etesync-dav /usr/lib/etesync-dav
+ln -s ../lib/etesync-dav/bin/etesync-dav /usr/bin/etesync-dav
+
+## Another Python than the folder was made for, or a library that changed in Fedora,
+## stops the build here.
+install -d -m 0700 -o nobody /tmp/etesync-check
+runuser -u nobody -- env HOME=/tmp/etesync-check /usr/lib/etesync-dav/bin/python3 -I \
+    -c 'import etesync_dav.cli, etesync_dav.radicale.rights, etesync_dav.radicale.storage'
+
+
+#############################################################################
 ## 4. The login screen
 #############################################################################
 ##

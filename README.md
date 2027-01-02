@@ -221,6 +221,23 @@ What Tuatara's README lists under "What to install beside it" is in the image: a
 LibreOffice, for Office documents, and LaTeX, for Org documents as PDF. So is kitty, for Tuatara's
 package of that name; MGEM's terminal stays the usual one. Language servers are not.
 
+[etesync-dav](https://github.com/etesync/etesync-dav) lets the programs on this computer reach the
+calendars and contacts of an [EteSync](https://www.etesync.com) account. It is off until you add your
+account, which asks for your EteSync password and then prints another one, for your programs:
+
+```bash
+etesync-dav manage add YOUR-USERNAME
+systemctl --user enable --now etesync-dav
+```
+
+In Thunderbird, which Flathub has, choose *New Calendar*, *On the Network*, and then *New Address Book*,
+*Add CardDAV Address Book*. For both, give your EteSync username, the address
+`http://localhost:37358/YOUR-USERNAME/` and the password that was printed.
+`etesync-dav manage get YOUR-USERNAME` prints it again. In Evolution it is *New*, *Collection Account*,
+with that address as the server under *Advanced Options*.
+
+Its web page is turned off, since every account on the computer could add to it there.
+
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a
