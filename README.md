@@ -261,6 +261,14 @@ GitHub builds the image every night and after each push to `fedora-bootc`, signs
 and publishes it as `bootc` and `bootc.YYYYMMDD`. The machines check the
 signature against `build_files/cosign.pub`.
 
+The key was changed on 2 January 2027. A machine with an older image refuses the
+newer ones until it has the new key, which it needs once:
+
+```bash
+sudo curl -fsSL -o /etc/pki/containers/signing-key.pub \
+    https://raw.githubusercontent.com/YardQuit/uri/fedora-bootc/build_files/cosign.pub
+```
+
 ## License
 
 See [LICENSE](LICENSE).
