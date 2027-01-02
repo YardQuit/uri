@@ -58,7 +58,9 @@ which the operator has to be set again.
 
 ## Programs
 
-Chromium is in the image, to try MGEM's frame on other programs.
+Chromium is in the image, to try MGEM's frame on other programs. So is Fedora Media Writer, which
+writes Fedora and other images to USB sticks. For a YubiKey there are `ykman`, which sets up the key,
+and pam-u2f, which can sign in with one. Nothing is signed in to by a key until you set it up.
 More come from [Flathub](https://flathub.org), in Discover or in a terminal.
 Steam is one of them:
 

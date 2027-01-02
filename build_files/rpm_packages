@@ -19,8 +19,14 @@ distrobox
 dnf5-plugins
 fastfetch
 fd-find
+fido2-tools
 fzf
+mediawriter
 NetworkManager-tui
+pam-u2f
+pamu2fcfg
 ripgrep
+splix
 steam-devices
 wl-clipboard
+yubikey-manager
