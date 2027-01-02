@@ -249,9 +249,13 @@ runuser -u nobody -- env HOME=/tmp/hyprland-check XDG_RUNTIME_DIR=/tmp/hyprland-
 grep -qx 'config ok' /tmp/hyprland-check.log
 
 
-## MGEM's own terminal is the only one.
+## MGEM's own terminal is the usual one. kitty is here for Tuatara's package of
+## that name.
+## It would also open folders, texts and pictures, which are for MGEM's programs.
+sed -i '/^MimeType=/d' /usr/share/applications/kitty-open.desktop
+update-desktop-database -q /usr/share/applications
 terminals=$(grep -lE '^Categories=(.*;)?TerminalEmulator(;|$)' /usr/share/applications/*.desktop | xargs -n1 basename | sort | paste -sd' ')
-if [ "${terminals}" != "mgem-terminal.desktop" ]; then
+if [ "${terminals}" != "kitty-open.desktop kitty.desktop mgem-terminal.desktop" ]; then
     echo "### OTHER TERMINALS THAN EXPECTED: ${terminals}" >&2
     exit 1
 fi
