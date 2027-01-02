@@ -100,6 +100,10 @@ MGEM's green theme, light or dark as the desktop is, and in a terminal it starts
 `M-x load-theme` lists the others. That is set at the end of `~/.config/tuatara/init.lisp`, which is
 put there when you log in, unless you have one already.
 
+What Tuatara's README lists under "What to install beside it" is in the image: among others
+LibreOffice, for Office documents, and LaTeX, for Org documents as PDF. So is kitty, for Tuatara's
+package of that name; MGEM's terminal stays the usual one. Language servers are not.
+
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a

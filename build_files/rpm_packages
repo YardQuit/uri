@@ -1,8 +1,8 @@
 # Packages installed into the image, one per line.
 # Blank lines and lines starting with # are ignored.
 #
-# One flat list, sorted alphabetically - easier to scan and to keep tidy than
-# grouped sections. Anything in the repos enabled in your base image works here.
+# One list, sorted alphabetically, and after it what one program needs.
+# Anything in the repos enabled in your base image works here.
 # To check a name before adding it:  dnf info <package>
 #
 # Not every package the image installs is here, deliberately. Anything a later
@@ -30,3 +30,57 @@ splix
 steam-devices
 wl-clipboard
 yubikey-manager
+
+# What Tuatara, the text editor, lists in its README under "What to install
+# beside it": pictures, PDFs, archives, spelling, git, manual pages, encrypted
+# files, other machines, Office documents, Org documents as PDF, mail as it
+# looks, and the terminal that its package kitty is for.
+7zip
+biber
+bsdtar
+bubblewrap
+curl
+enchant2
+git
+gnupg2
+groff-base
+hunspell-en
+ImageMagick
+kitty
+libnotify
+libreoffice-calc
+libreoffice-impress
+libreoffice-writer
+libsecret
+man-db
+openssh-clients
+poppler-utils
+tex(amsmath.sty)
+tex(amssymb.sty)
+tex(booktabs.sty)
+tex(capt-of.sty)
+tex(etoc.sty)
+tex(fancyhdr.sty)
+tex(float.sty)
+tex(fontspec.sty)
+tex(fvextra.sty)
+tex(geometry.sty)
+tex(graphicx.sty)
+tex(hyperref.sty)
+tex(lastpage.sty)
+tex(longtable.sty)
+tex(multicol.sty)
+tex(rotating.sty)
+tex(titlesec.sty)
+tex(ulem.sty)
+tex(wrapfig.sty)
+tex(xcolor.sty)
+tex(xltabular.sty)
+texlive-biblatex
+texlive-bibtex
+texlive-makeindex
+texlive-xetex
+util-linux
+weasyprint
+xclip
+xdg-utils
