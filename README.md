@@ -6,23 +6,24 @@ machines. It is made from fedora-bootc 45 with
 [bootc-image-template](https://github.com/YardQuit/bootc-image-template). MGEM is
 its only desktop.
 
-This branch makes `ghcr.io/yardquit/uri:bootc`, a trial. `uri:latest` comes from
-the branch `main` and stays on Fedora Kinoite.
+It is published as `ghcr.io/yardquit/uri:bootc`. `uri:latest`, made from Fedora
+Kinoite by the branch `main`, gets no more updates.
 
 MGEM has had no release yet. Use uri on a virtual machine or a spare computer.
 
 ## Install
 
-The *Build ISO* workflow under Actions, run from this branch, makes an
-installer. Download the file it attaches, unpack it and boot it, in a virtual
-machine or from a USB stick. The installer can erase the disk it installs on.
+The *Build ISO* workflow under Actions makes an installer. Download the file it
+attaches, unpack it and boot it, in a virtual machine or from a USB stick. The
+installer can erase the disk it installs on.
 
 `./scripts/run-vm.sh uri.iso` installs it in a virtual machine with QEMU, and
 `./scripts/run-vm.sh` starts that machine again.
 
 ## Go over from uri on Kinoite
 
-A machine that follows `uri:latest` stays on Kinoite until you switch it.
+A machine that follows `uri:latest` stays on Kinoite until you switch it, and gets
+no fixes there, neither MGEM's nor Fedora's.
 
 Before you do, save what only Plasma can read. Nothing in this image reads
 KWallet, where Plasma keeps passwords:
@@ -241,8 +242,8 @@ Its web page is turned off, since every account on the computer could add to it 
 ## Update
 
 The machine looks for a new image about an hour after it starts and a few times a
-day, and uses it from the next restart. `bootc` is built every night, as
-`latest` is, and so gets Fedora's fixes as often. To have it at once:
+day, and uses it from the next restart. The image is built every night, with
+Fedora's fixes. To have it at once:
 
 ```bash
 sudo bootc upgrade && systemctl reboot
@@ -256,7 +257,7 @@ If the new one is no good, `sudo bootc rollback` and a restart bring back the la
 makes an ISO or a disk from it. The commit of MGEM in the image is `MGEM_REF` at
 the top of the `Containerfile`.
 
-GitHub builds the image every night and after each push to this branch, signs it
+GitHub builds the image every night and after each push to `fedora-bootc`, signs it
 and publishes it as `bootc` and `bootc.YYYYMMDD`. The machines check the
 signature against `build_files/cosign.pub`.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 #
-# Checks the step of build.yml that names the versions of the tag bootc, which
-# the job deleting old versions must leave alone.
+# Checks the step of build.yml that names the versions of the tags bootc and
+# latest, which the job deleting old versions must leave alone.
 #
 # Usage:
 #   ./tests/prune-keep.test.sh
@@ -29,7 +29,7 @@ steps = yaml.safe_load(open(".github/workflows/build.yml"))["jobs"]["prune"]["st
 print(next(step["run"] for step in steps if step.get("id") == "keep"))
 PY
 
-# DOWN names what cannot be read: list, image or signature. TAGS is the list.
+# DOWN names what cannot be read: list, signature or a tag. TAGS is the list.
 cat > "${WORK}/skopeo" <<'SH'
 #!/usr/bin/bash
 case "$1" in
@@ -38,18 +38,26 @@ case "$1" in
         [ "${DOWN}" != list ] || exit 1
         printf '{"Tags": [%s]}\n' "${TAGS}" ;;
     inspect)
-        ref="${!#}"
-        case "${ref}" in
+        tag="${!#}"
+        tag="${tag##*:}"
+        case "${tag}" in
             *.sig) what=signature ;;
-            *) what=image ;;
+            *) what="${tag}" ;;
         esac
         [ "${DOWN}" != "${what}" ] || exit 1
-        printf '%s manifest' "${what}" ;;
+        printf 'manifest of %s' "${tag}" ;;
 esac
 SH
 chmod +x "${WORK}/skopeo"
 
-digest_of() { printf 'sha256:%s' "$(printf '%s manifest' "$1" | sha256sum | cut -d' ' -f1)"; }
+digest_of() { printf 'sha256:%s' "$(printf 'manifest of %s' "$1" | sha256sum | cut -d' ' -f1)"; }
+
+# both TAG: the version of its image and that of the signature.
+both() {
+    local digest
+    digest="$(digest_of "$1")"
+    printf '%s|%s' "${digest}" "$(digest_of "sha256-${digest#sha256:}.sig")"
+}
 
 # run DOWN TAGS: the step as GitHub runs it. Leaves its status in STATUS and
 # what it told the next step in OUTPUT.
@@ -82,11 +90,12 @@ names() {
     fi
 }
 
-names "the image and its signature are named" '"latest", "bootc"' \
-    "^($(digest_of image)|$(digest_of signature))\$"
-names "without the tag bootc nothing is held back" '"latest"' '^(latest)$'
-stops "the image cannot be read" image
-stops "only the signature cannot be read" signature
+names "both images and their signatures are named" '"latest", "bootc"' "^($(both bootc)|$(both latest))\$"
+names "without the tag latest bootc is named" '"bootc", "bootc.20270102"' "^($(both bootc))\$"
+names "without the tag bootc latest is named" '"latest"' "^($(both latest))\$"
+stops "the image of bootc cannot be read" bootc
+stops "the image of latest cannot be read" latest
+stops "only a signature cannot be read" signature
 stops "the tags cannot be listed" list
 
 echo

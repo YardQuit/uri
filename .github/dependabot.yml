@@ -38,6 +38,10 @@ updates:
     directory: "/build_files"
     schedule:
       interval: "weekly"
+    # etesync-dav 0.38.0 works with version 3 alone.
+    ignore:
+      - dependency-name: "peewee"
+        versions: [">=4"]
     open-pull-requests-limit: 5
     commit-message:
       prefix: "deps"

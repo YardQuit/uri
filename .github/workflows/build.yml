@@ -16,24 +16,15 @@ on:
   schedule:
     - cron: "00 04 * * *"
   push:
-    # Both common default-branch names, because trigger lists must be literal.
-    # A repository created from this template inherits its creator's default
-    # branch name, so the template cannot know which one it will be - and a
-    # branch missing here fails silently: no build ever runs for it. If your
-    # default branch is named something else, add it to both lists. (The
-    # publish/sign steps below do not need the same edit - they compare
-    # against the repository's actual default branch at run time.)
-    # fedora-bootc publishes under a tag of its own, "bootc"; see "Build image".
+    # The default branch, written out because these lists take no expression. A
+    # branch missing here fails silently: no build ever runs for it.
     branches:
-      - main
-      - master
       - fedora-bootc
     paths-ignore:
       - "**.md"
   pull_request:
     branches:
-      - main
-      - master
+      - fedora-bootc
   # Adds a "Run workflow" button in the Actions tab.
   workflow_dispatch:
 
@@ -125,7 +116,6 @@ jobs:
         if: >-
           github.event_name != 'pull_request' &&
           (github.event_name == 'schedule' ||
-           github.ref == 'refs/heads/fedora-bootc' ||
            github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
         with:
@@ -142,7 +132,6 @@ jobs:
         if: >-
           github.event_name != 'pull_request' &&
           (github.event_name == 'schedule' ||
-           github.ref == 'refs/heads/fedora-bootc' ||
            github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -212,15 +201,9 @@ jobs:
           EOF
           podman info --format 'storage driver: {{.Store.GraphDriverName}} {{.Store.GraphOptions}}'
 
-          # Tags: latest, the date, and latest.<date> so old builds stay reachable.
-          # The branch fedora-bootc publishes beside them, as bootc and
-          # bootc.<date>, and never touches the tags of the default branch.
-          # By night nightly-bootc.yml on the default branch starts that build.
-          if [ "${GITHUB_REF}" = "refs/heads/fedora-bootc" ]; then
-            TAGS=("bootc" "bootc.${DATE}")
-          else
-            TAGS=("latest" "${DATE}" "latest.${DATE}")
-          fi
+          # Tags: bootc, and bootc.<date> so old builds stay reachable. "latest" is
+          # the last image made from Kinoite, by the branch main.
+          TAGS=("bootc" "bootc.${DATE}")
 
           ARGS=()
           for tag in "${TAGS[@]}"; do
@@ -325,8 +308,7 @@ jobs:
         run: ./tests/image.sh "localhost/${IMAGE}:${TAGS%% *}"
 
       # Everything below only runs for real builds of the repository's default
-      # branch and of fedora-bootc, so pull requests can never publish or sign
-      # an image.
+      # branch, so pull requests can never publish or sign an image.
       #
       # The gate compares against the actual default branch at run time rather
       # than naming it - a literal here would have to match whatever branch a
@@ -343,7 +325,6 @@ jobs:
         if: >-
           github.event_name != 'pull_request' &&
           (github.event_name == 'schedule' ||
-           github.ref == 'refs/heads/fedora-bootc' ||
            github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         env:
           # Provided automatically by GitHub; no secret to create.
@@ -379,7 +360,6 @@ jobs:
         if: >-
           github.event_name != 'pull_request' &&
           (github.event_name == 'schedule' ||
-           github.ref == 'refs/heads/fedora-bootc' ||
            github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -445,24 +425,18 @@ jobs:
           done
           echo "Signature verifies against the committed cosign.pub."
 
-  # A nightly build publishes one new image version carrying three tags
-  # (latest, the date, and latest.<date> - all the same digest, so GHCR counts
-  # them as one version). Nothing ever removes the old ones, so the package
-  # page fills up with a version per day and several GB each. This keeps the
-  # most recent ones and deletes the rest.
+  # A nightly build publishes one new image version carrying two tags (bootc and
+  # bootc.<date> - the same digest, so GHCR counts them as one version), and a
+  # signature, which is a version of its own. Nothing ever removes the old ones,
+  # so the package page fills up with several GB each day. This keeps the most
+  # recent ones and deletes the rest: 60 versions are about 30 nights.
   #
-  # "latest" always rides the newest version of this branch, so keeping the
-  # newest N can never take it away. ignore-versions matches a package version's
-  # NAME, which for a container is its sha256 digest rather than any of its tags.
-  #
-  # A signature is a version of its own, and the branch fedora-bootc publishes to
-  # the same package, every night too (nightly-bootc.yml). That is four versions
-  # a night, so 60 versions are about 15 nights.
-  #
-  # The image of the tag "bootc" and its signature are named to ignore-versions,
-  # which leaves them out of the count and of the deleting: a branch that has
-  # stopped building would otherwise lose them among the oldest, and a machine
-  # that follows it would find nothing, or an image it refuses.
+  # The images of the tags "bootc" and "latest" and their signatures are named to
+  # ignore-versions, which leaves them out of the count and of the deleting.
+  # "latest" is no longer built, and would otherwise be lost among the oldest: a
+  # machine that follows it would find nothing, or an image it refuses.
+  # ignore-versions matches a package version's NAME, which for a container is its
+  # sha256 digest rather than any of its tags.
   #
   # To keep everything instead, delete this job. To keep more or less history,
   # change min-versions-to-keep.
@@ -480,9 +454,9 @@ jobs:
       packages: write   # deleting package versions needs write, not read
 
     steps:
-      # A version is named by the sha256 of its manifest. When "bootc" is there
-      # and it or its signature cannot be read, nothing is deleted.
-      - name: Find the versions of the tag bootc
+      # A version is named by the sha256 of its manifest. When one of the tags is
+      # there and it or its signature cannot be read, nothing is deleted.
+      - name: Find the versions of the tags to keep
         id: keep
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -500,14 +474,16 @@ jobs:
               printf 'sha256:%s' "$(sha256sum < "${RUNNER_TEMP}/manifest" | cut -d' ' -f1)"
           }
 
-          keep=latest
+          keep=()
           tags="$(skopeo list-tags "${image}")"
-          if jq -e '.Tags | index("bootc")' <<<"${tags}" > /dev/null; then
-              digest="$(version_of bootc)"
+          for tag in bootc latest; do
+              jq -e --arg tag "${tag}" '.Tags | index($tag)' <<<"${tags}" > /dev/null || continue
+              digest="$(version_of "${tag}")"
               signature="$(version_of "sha256-${digest#sha256:}.sig")"
-              keep="${digest}|${signature}"
-          fi
-          echo "ignore=^(${keep})\$" >> "${GITHUB_OUTPUT}"
+              keep+=("${digest}" "${signature}")
+          done
+          IFS='|'
+          echo "ignore=^(${keep[*]})\$" >> "${GITHUB_OUTPUT}"
 
       - name: Delete all but the most recent versions
         uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
